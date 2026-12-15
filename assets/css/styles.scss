@@ -1716,3 +1716,89 @@ html[data-bs-theme="light"] body::before {
   border-radius: 999px;
   border: 2px solid var(--bg-panel);
 }
+/*
+----------------------
+   PÁGINAS LEGALES
+----------------------
+*/
+// /privacidad y /terminos: mismo look de ventana de terminal que el
+// resto de la web, con el texto en una columna legible.
+.legal-page {
+  padding-top: 96px;
+  padding-bottom: 48px;
+}
+
+.legal-container {
+  max-width: 860px;
+}
+
+.legal-meta {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.8rem;
+  color: var(--text-faint);
+}
+
+.legal-body {
+  padding: 24px 20px;
+  line-height: 1.7;
+
+  h2 {
+    font-size: 1.05rem;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    color: var(--accent);
+  }
+
+  h2:first-child {
+    margin-top: 0;
+  }
+
+  h3 {
+    font-size: 0.95rem;
+    margin-top: 1.25rem;
+  }
+
+  li {
+    margin-bottom: 0.35rem;
+  }
+
+  table {
+    width: 100%;
+    margin-bottom: 1rem;
+    font-size: 0.92rem;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  th {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.8rem;
+    background: var(--bg-titlebar);
+    color: var(--text-strong);
+  }
+}
+
+@media (min-width: 768px) {
+  .legal-body {
+    padding: 36px 40px;
+  }
+}
+
+.legal-links {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.8rem;
+
+  a {
+    color: var(--text-faint);
+  }
+
+  a:hover {
+    color: var(--accent);
+  }
+}

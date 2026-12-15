@@ -1109,6 +1109,10 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con <spa
             </svg>
           </a>
         </nav>
+        <nav class="legal-links d-flex gap-3 mb-2" aria-label="Legal">
+          <a href="/privacidad">privacy · privacidad</a>
+          <a href="/terminos">terms · términos</a>
+        </nav>
         <p class="mb-3 mono" style="font-size: 0.8rem; color: var(--text-faint);">&copy; 2025 Álvaro Martínez. Casi todos los derechos reservados.</p>
       </div>
     </footer>
