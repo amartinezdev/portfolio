@@ -605,6 +605,24 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con <spa
           <div class="timeline-item reveal">
             <span class="timeline-dot" aria-hidden="true"></span>
             <div class="timeline-content">
+              <span class="timeline-date mono">09/2026 – Actualidad</span>
+              <h3 class="timeline-role">Desarrollador de Software <span class="timeline-company">@ NTT DATA</span></h3>
+              <div class="timeline-meta">
+                <span class="tag">Murcia, España</span>
+                <span class="tag">Cliente: BBVA</span>
+              </div>
+              <ul class="timeline-list">
+                <li>Desarrollo herramientas de automatización con <span class="tag">Python</span> e <span class="tag">IA</span> que reducen tareas manuales y agilizan los flujos de trabajo del equipo.</li>
+                <li>Integro modelos de IA generativa en procesos internos, construyendo soluciones a medida para casos de uso del cliente.</li>
+                <li>Diseño y mantengo procesos de integración de datos entre sistemas, aplicando buenas prácticas de código, control de versiones con <span class="tag">Git</span> y revisión entre pares.</li>
+                <li>Trabajo en equipo multidisciplinar bajo metodología ágil <span class="tag">SCRUM</span>&#8288;, participando en el ciclo completo: análisis, desarrollo, pruebas y despliegue.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="timeline-item reveal">
+            <span class="timeline-dot" aria-hidden="true"></span>
+            <div class="timeline-content">
               <span class="timeline-date mono">02/2026 – 06/2026</span>
               <h3 class="timeline-role">Desarrollador de Software <span class="timeline-company">@ NTT DATA</span></h3>
               <div class="timeline-meta">
