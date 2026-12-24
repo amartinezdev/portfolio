@@ -169,14 +169,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         // Contenido
         $mail->isHTML(true);
-        $mail->Subject = 'Nuevo mensaje desde el formulario de contacto: ' . $asunto;
+        $mail->Subject = 'Portfolio - ' . htmlspecialchars_decode($asunto);
         $mail->Body = "
         <html>
         <head>
             <title>Nuevo mensaje de contacto</title>
         </head>
         <body>
-            <h2>Nuevo mensaje desde el sitio web</h2>
             <p><strong>Nombre:</strong> $nombre $apellidos</p>
             <p><strong>Email:</strong> $email</p>
             <p><strong>Asunto:</strong> $asunto</p>
