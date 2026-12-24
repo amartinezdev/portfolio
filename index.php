@@ -50,8 +50,50 @@ function isRateLimited(int $maxAttempts = 3, int $windowSeconds = 600): bool
   return count($recent) >= $maxAttempts;
 }
 
+/*
+  Comprueba con Cloudflare el token que genera el widget de Turnstile.
+  Si Cloudflare no responde se rechaza el envío: mejor pedir que lo
+  reintenten que dejar la puerta abierta a los bots.
+*/
+function isTurnstileValid(string $secret, string $token): bool
+{
+  if ($token === '') {
+    return false;
+  }
+
+  $ch = curl_init('https://challenges.cloudflare.com/turnstile/v0/siteverify');
+  curl_setopt_array($ch, [
+    CURLOPT_POST => true,
+    CURLOPT_POSTFIELDS => http_build_query(['secret' => $secret, 'response' => $token]),
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_CONNECTTIMEOUT => 5,
+    CURLOPT_TIMEOUT => 10,
+  ]);
+  $response = curl_exec($ch);
+
+  if ($response === false) {
+    error_log('Turnstile: ' . curl_error($ch));
+    return false;
+  }
+
+  $result = json_decode($response, true);
+  if (($result['success'] ?? false) !== true) {
+    error_log('Turnstile rechazado: ' . implode(', ', $result['error-codes'] ?? ['respuesta no válida']));
+    return false;
+  }
+
+  return true;
+}
+
+// Sin las dos claves en el .env el formulario funciona, pero sin captcha
+$turnstileSiteKey = (string) env('TURNSTILE_SITE_KEY', '');
+$turnstileSecretKey = (string) env('TURNSTILE_SECRET_KEY', '');
+$turnstileActivo = $turnstileSiteKey !== '' && $turnstileSecretKey !== '';
+
 $mensaje_enviado = false;
 $error_mensaje = "";
+// Lo escrito en el formulario (ya escapado), para no perderlo si hay un error
+$nombre = $apellidos = $email = $asunto = $mensaje = "";
 
 if (isset($_SESSION['mensaje_enviado'])) {
   $mensaje_enviado = $_SESSION['mensaje_enviado'];
@@ -72,11 +114,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
   recordSubmissionAttempt();
 
   // Recibir los datos del formulario
-  $nombre = htmlspecialchars($_POST['nombre']);
-  $apellidos = htmlspecialchars($_POST['apellidos']);
-  $email = htmlspecialchars($_POST['email']);
-  $asunto = htmlspecialchars($_POST['asunto']);
-  $mensaje = htmlspecialchars($_POST['mensaje']);
+  $nombre = htmlspecialchars($_POST['nombre'] ?? '');
+  $apellidos = htmlspecialchars($_POST['apellidos'] ?? '');
+  $email = htmlspecialchars($_POST['email'] ?? '');
+  $asunto = htmlspecialchars($_POST['asunto'] ?? '');
+  $mensaje = htmlspecialchars($_POST['mensaje'] ?? '');
 
   // Validar que los campos requeridos no estén vacíos
   if (empty($nombre) || empty($apellidos) || empty($email) || empty($asunto) || empty($mensaje)) {
@@ -85,6 +127,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $error_mensaje = "El email no es válido.";
   } elseif (isRateLimited()) {
     $error_mensaje = "Has enviado demasiados mensajes en poco tiempo. Intenta de nuevo en 10 minutos.";
+  } elseif ($turnstileActivo && !isTurnstileValid($turnstileSecretKey, (string) ($_POST['cf-turnstile-response'] ?? ''))) {
+    $error_mensaje = "No se ha podido verificar el captcha. Inténtalo de nuevo.";
   } else {
     $smtpHost = env('SMTP_HOST', 'smtp.gmail.com');
     $smtpUser = env('SMTP_USERNAME');
@@ -100,7 +144,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $smtpSecure = PHPMailer::ENCRYPTION_STARTTLS;
         break;
     }
-    $mailTo = env('MAIL_TO', 'alvaromartinezdev@gmail.com');
+    $mailTo = 'alvaromartinezdev@gmail.com';
 
     if (!$smtpUser || !$smtpPass) {
       $error_mensaje = "Configuración SMTP incompleta. Revisa tu archivo .env.";
@@ -109,6 +153,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
       try {
         // Configuración del servidor SMTP
+        $mail->CharSet = PHPMailer::CHARSET_UTF8;
         $mail->isSMTP();
         $mail->Host = $smtpHost;
         $mail->SMTPAuth = true;
@@ -147,8 +192,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         header('Location: /#contact');
         exit;
       } catch (Exception $e) {
-        $error_mensaje = "Error al enviar el mensaje: " . $e->getMessage();
-        header('Location: /#contact');
+        error_log('Formulario de contacto: ' . $e->getMessage());
+        $error_mensaje = "No se ha podido enviar el mensaje. Inténtalo más tarde o escríbeme a $mailTo.";
       }
     }
   }
@@ -1070,7 +1115,7 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con <spa
         </div>
       <?php endif; ?>
       <?php if (!$mensaje_enviado): ?>
-        <form method="POST" class="win contact-window reveal">
+        <form method="POST" action="#contact" class="win contact-window reveal">
           <div class="win-bar">
             <span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span>
             <span class="win-name">contacto.form</span>
@@ -1080,25 +1125,31 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con <spa
             <div class="field-row">
               <div>
                 <label class="field-label" for="nombre">nombre</label>
-                <input type="text" class="field" name="nombre" id="nombre" required />
+                <input type="text" class="field" name="nombre" id="nombre" value="<?php echo $nombre; ?>" required />
               </div>
               <div>
                 <label class="field-label" for="apellidos">apellidos</label>
-                <input type="text" class="field" name="apellidos" id="apellidos" required />
+                <input type="text" class="field" name="apellidos" id="apellidos" value="<?php echo $apellidos; ?>" required />
               </div>
             </div>
             <div class="mb-3">
               <label class="field-label" for="email">email</label>
-              <input type="email" class="field" name="email" id="email" required />
+              <input type="email" class="field" name="email" id="email" value="<?php echo $email; ?>" required />
             </div>
             <div class="mb-3">
               <label class="field-label" for="asunto">asunto</label>
-              <input type="text" class="field" name="asunto" id="asunto" required />
+              <input type="text" class="field" name="asunto" id="asunto" value="<?php echo $asunto; ?>" required />
             </div>
             <div class="mb-4">
               <label class="field-label" for="mensaje">mensaje</label>
-              <textarea class="field" id="mensaje" name="mensaje" rows="5" style="height: 150px" required></textarea>
+              <textarea class="field" id="mensaje" name="mensaje" rows="5" style="height: 150px" required><?php echo $mensaje; ?></textarea>
             </div>
+            <?php if ($turnstileActivo): ?>
+              <div class="mb-4" id="turnstile" data-sitekey="<?php echo htmlspecialchars($turnstileSiteKey); ?>"></div>
+              <noscript>
+                <p>El captcha necesita JavaScript. Si lo tienes desactivado, escríbeme a <a href="mailto:alvaromartinezdev@gmail.com">alvaromartinezdev@gmail.com</a>.</p>
+              </noscript>
+            <?php endif; ?>
             <button type="submit" class="btn boton w-100">→ enviar</button>
           </div>
         </form>
@@ -1155,6 +1206,10 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con <spa
   <script src="assets/js/mouseSpotlight.js" defer></script>
   <script src="assets/js/textScramble.js" defer></script>
   <script src="assets/js/servicioAsunto.js" defer></script>
+  <?php if ($turnstileActivo && !$mensaje_enviado): ?>
+    <script src="assets/js/turnstile.js" defer></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=iniciarTurnstile" defer></script>
+  <?php endif; ?>
 </body>
 
 </html>
