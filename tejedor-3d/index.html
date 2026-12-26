@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tejedor 3D</title>
+<meta name="description" content="Añade textura de punto (knitted) a tus modelos 3D para imprimir: abre un 3MF o STL, ajusta el punto y descarga el resultado. Todo se procesa en tu navegador.">
+<meta name="author" content="Álvaro Martínez">
+<link rel="canonical" href="https://alvaromartinez.dev/tejedor-3d/">
+<link rel="icon" href="/img/brand/am_bw.png" type="image/png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--field:light-dark(#f6b8c4,#4b1c33);--panel:light-dark(#fff,#1d0f18);--ink:light-dark(#2b1020,#fbeaf0);--soft:light-dark(#76566a,#c9a5b7);--line:light-dark(#ecd5dd,#46293a);--red:light-dark(#c81e3a,#ff6f86);--on:light-dark(#fff,#2b0a14);--tint:light-dark(#fdeef1,#321a28)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--panel);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 372px;overflow:hidden}
+h1,h2,button,.seg label{font-family:"Baloo 2","Nunito Sans",system-ui,sans-serif}
+h1{font-size:34px;line-height:1.05;margin:0 0 6px;font-weight:700}
+h2{font-size:19px;line-height:1.2;margin:0 0 12px;font-weight:700}
+p{margin:0}
+button,input,select{font-size:16px;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;padding:8px 16px;font-weight:600;background:var(--tint);cursor:pointer}
+button:hover:not(:disabled){filter:brightness(.96)}
+button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--red);color:var(--on);width:100%;min-height:52px;font-size:19px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#view{position:relative;background:var(--field);overflow:hidden}
+#view.drop::after{content:"Suelta aquí tu modelo";position:absolute;inset:16px;border:4px dashed var(--red);border-radius:24px;display:grid;place-items:center;font:700 32px "Baloo 2",sans-serif;background:color-mix(in srgb,var(--field) 80%,transparent)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas.paint{cursor:none}
+#cur{position:absolute;border:2px solid var(--ink);border-radius:50%;pointer-events:none;translate:-50% -50%;display:none}
+.top,.tools{position:absolute;left:16px;right:16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;pointer-events:none}
+.top{top:16px}.tools{bottom:16px}
+.top>*,.tools>*{pointer-events:auto}
+.bar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;background:var(--panel);border-radius:16px;padding:4px}
+.bar button{background:none;padding:8px 14px}
+.bar button[aria-pressed=true]{background:var(--red);color:var(--on)}
+.bar label{display:flex;gap:8px;align-items:center;padding:0 12px;min-height:44px;font-size:15px}
+.bar input[type=range]{width:96px}
+aside{overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:24px}
+section{border-top:2px solid var(--line);padding-top:20px}
+.lead{color:var(--soft)}
+#file{position:absolute;opacity:0;pointer-events:none}
+.open{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;border:2px dashed var(--red);font:600 18px "Baloo 2",sans-serif;color:var(--red);cursor:pointer;margin-top:16px;text-align:center}
+#file:focus-visible+.open{outline:3px solid var(--red);outline-offset:2px}
+#info{margin-top:12px;font-size:15px;color:var(--soft);overflow-wrap:anywhere}#info b{color:var(--ink)}
+.f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin-bottom:16px}
+.f output{font-weight:700}
+.f input[type=range],.f select,.f small{grid-column:1/-1}
+small{font-size:14px;color:var(--soft);line-height:1.4}
+input[type=range]{width:100%;accent-color:var(--red);height:28px;margin:0}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--red);margin:0;flex:none}
+select{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--panel);padding:0 12px;width:100%}
+.c{display:flex;gap:12px;margin-bottom:14px;cursor:pointer}
+.c span{display:grid}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--tint);border-radius:12px;padding:4px;grid-column:1/-1}
+.seg input{position:absolute;opacity:0}
+.seg label{display:grid;place-items:center;min-height:40px;border-radius:9px;font-weight:600;cursor:pointer}
+.seg input:checked+label{background:var(--red);color:var(--on)}
+.seg input:focus-visible+label{outline:3px solid var(--red);outline-offset:2px}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{width:44px;padding:0;border-radius:50%;border:3px solid var(--panel);box-shadow:0 0 0 2px var(--line)}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+#go{position:sticky;bottom:-24px;background:var(--panel);margin:0 -24px -24px;padding:16px 24px 24px;border-top:2px solid var(--line);display:grid;gap:10px}
+#run{display:none;gap:8px}
+.busy #run{display:grid}.busy #knit,.busy #save{display:none}
+progress{width:100%;height:14px;accent-color:var(--red)}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#save{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#msg{font-size:15px}#msg.err{color:var(--red);font-weight:700}
+[hidden]{display:none!important}
+@media(max-width:860px){body{display:block;overflow:auto}#view{height:56vh;min-height:340px}aside{overflow:visible;padding:20px 16px}#go{bottom:0;margin:0 -16px -20px;padding:12px 16px 16px}.top{top:8px}.tools{bottom:8px;left:8px;right:8px}.bar button{padding:8px 7px;font-size:15px}.tools .bar{gap:0}.bar label{padding:0 6px}.bar input[type=range]{width:72px}}
+</style>
+</head>
+<body>
+<main id="view">
+  <canvas id="gl" tabindex="0" aria-label="Vista 3D del modelo. Arrastra para girar, usa la rueda para acercar o las flechas del teclado para girar."></canvas>
+  <div id="cur"></div>
+  <div class="top"><div class="bar" role="group" aria-label="Qué se muestra"><button id="s0" aria-pressed="true">Original</button><button id="s1" aria-pressed="false" disabled>Tejido</button></div></div>
+  <div class="tools">
+    <div class="bar" role="group" aria-label="Herramienta"><button id="t0" aria-pressed="true">Girar</button><button id="t1" aria-pressed="false">Pintar liso</button><button id="t2" aria-pressed="false">Borrar</button><button id="undo" disabled>Deshacer</button><button id="fit">Centrar</button></div>
+    <div class="bar" id="brush" hidden><label>Pincel <input id="size" type="range" min="1" max="100" value="26"></label><label><input id="mirror" type="checkbox"> Simetría</label></div>
+  </div>
+</main>
+<aside>
+  <header>
+    <h1>Tejedor 3D</h1>
+    <p class="lead">Convierte cualquier modelo en uno de punto, listo para imprimir. Tus archivos no salen de este navegador.</p>
+    <input id="file" type="file" accept=".3mf,.stl,model/3mf,model/stl"><label class="open" for="file">Abrir un 3MF o STL</label>
+    <p id="info">Cargando el ejemplo…</p>
+  </header>
+  <section>
+    <h2>Punto</h2>
+    <div class="f"><label for="stitch">Ancho del punto</label><output id="stitchO" for="stitch"></output><input id="stitch" type="range" min="1.2" max="10" step="0.1" value="2.4"></div>
+    <div class="f"><label for="relief">Relieve</label><output id="reliefO" for="relief"></output><input id="relief" type="range" min="0.2" max="3" step="0.05" value="0.8"></div>
+    <div class="f"><label for="angle">Dirección</label><select id="angle"><option value="0">Vertical</option><option value="45">Diagonal</option><option value="90">Horizontal</option></select></div>
+    <fieldset class="f" style="border:0;padding:0;margin:0 0 4px"><legend style="padding:0">Detalle de la malla</legend><div class="seg"><input type="radio" name="q" id="q9" value="9"><label for="q9">Borrador</label><input type="radio" name="q" id="q13" value="13" checked><label for="q13">Normal</label><input type="radio" name="q" id="q17" value="17"><label for="q17">Fino</label></div><small id="est"></small></fieldset>
+  </section>
+  <section>
+    <h2>Forma</h2>
+    <label class="c"><input id="seams" type="checkbox" checked><span>Respetar ranuras<small>El punto no tapa las juntas y los huecos del modelo.</small></span></label>
+    <label class="c"><input id="flat" type="checkbox" checked><span>Base plana<small>La parte que toca la cama queda lisa.</small></span></label>
+    <label class="c"><input id="wrap" type="checkbox"><span>Envolver la cabeza<small>Por encima de la línea, el punto va de la frente a la nuca. Va bien en cascos y cabezas grandes.</small></span></label>
+    <div class="f" id="wrapF" hidden><label for="wrapH">Altura de la línea</label><output id="wrapO" for="wrapH"></output><input id="wrapH" type="range" min="5" max="95" value="58"></div>
+    <p><small>Para dejar lisos ojos, logotipos o botones, usa «Pintar liso» sobre el modelo.</small></p>
+  </section>
+  <section>
+    <h2>Color de la vista previa</h2>
+    <div class="sw" id="sw"></div>
+  </section>
+  <div id="go">
+    <p id="msg" role="status" aria-live="polite"></p>
+    <div id="run"><div class="row"><span id="step">Preparando</span><button id="stop">Cancelar</button></div><progress id="prog" max="1"></progress></div>
+    <button id="knit" class="main" disabled>Tejer</button>
+    <div id="save" hidden><button id="d3">Descargar 3MF</button><button id="ds">Descargar STL</button></div>
+  </div>
+</aside>
+<script>
+// Motor de punto: corre dentro de un Web Worker, sin dependencias.
+// 1) lee 3MF/STL  2) calcula hacia dónde sube el punto  3) coloca filas y columnas
+// 4) suma el relieve a un campo de distancias  5) extrae la malla  6) escribe 3MF/STL
+function engine() {
+  'use strict';
+  const { sqrt, floor, ceil, min, max, abs, round, cos, sin, PI, hypot, sign } = Math;
+  const TAU = 2 * PI, clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+  const smooth = (x, a, b) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const fail = m => { const e = new Error(m); e.user = true; throw e; };
+  let progress = () => {};
+
+  // ---------- ZIP ----------
+  const crcT = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  const crc = (c, b) => { for (let i = 0; i < b.length; i++) c = crcT[(c ^ b[i]) & 255] ^ (c >>> 8); return c; };
+  const drain = async s => new Uint8Array(await new Response(s).arrayBuffer());
+
+  function readZip(buf) {
+    const d = new DataView(buf), u8 = new Uint8Array(buf), out = new Map();
+    let e = buf.byteLength - 22;
+    while (e >= 0 && d.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) fail('Este archivo no es un 3MF válido: no se puede abrir como ZIP.');
+    let n = d.getUint16(e + 10, true), p = d.getUint32(e + 16, true);
+    if ((p === 0xffffffff || n === 0xffff) && e >= 20 && d.getUint32(e - 20, true) === 0x07064b50) {
+      const z = Number(d.getBigUint64(e - 12, true)); n = Number(d.getBigUint64(z + 32, true)); p = Number(d.getBigUint64(z + 48, true));
+    }
+    for (let i = 0; i < n; i++) {
+      if (d.getUint32(p, true) !== 0x02014b50) fail('El índice del 3MF está dañado.');
+      const nl = d.getUint16(p + 28, true), xl = d.getUint16(p + 30, true), cl = d.getUint16(p + 32, true);
+      const f = { method: d.getUint16(p + 10, true), crc: d.getUint32(p + 16, true), csize: d.getUint32(p + 20, true), size: d.getUint32(p + 24, true) };
+      let off = d.getUint32(p + 42, true);
+      const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl));
+      for (let q = p + 46 + nl, end = q + xl; q + 4 <= end;) {
+        const id = d.getUint16(q, true), len = d.getUint16(q + 2, true);
+        if (id === 1) { let r = q + 4; const big = () => { const v = Number(d.getBigUint64(r, true)); r += 8; return v; };
+          if (f.size === 0xffffffff) f.size = big(); if (f.csize === 0xffffffff) f.csize = big(); if (off === 0xffffffff) off = big(); }
+        q += 4 + len;
+      }
+      const s = off + 30 + d.getUint16(off + 26, true) + d.getUint16(off + 28, true);
+      f.raw = u8.subarray(s, s + f.csize);
+      if (!name.endsWith('/')) out.set(name.replace(/^\//, ''), f);
+      p += 46 + nl + xl + cl;
+    }
+    return out;
+  }
+  const inflate = f => f.method === 0 ? Promise.resolve(f.raw) : drain(new Blob([f.raw]).stream().pipeThrough(new DecompressionStream('deflate-raw')));
+  async function deflate(chunks) {
+    let c = -1, size = 0;
+    for (const b of chunks) { c = crc(c, b); size += b.length; }
+    const raw = await drain(new Blob(chunks).stream().pipeThrough(new CompressionStream('deflate-raw')));
+    return { method: 8, crc: (c ^ -1) >>> 0, size, csize: raw.length, raw };
+  }
+  function writeZip(files) {
+    const parts = [], dir = []; let off = 0, dl = 0;
+    for (const [name, f] of files) {
+      const nb = new TextEncoder().encode(name), l = new DataView(new ArrayBuffer(30)), c = new DataView(new ArrayBuffer(46));
+      l.setUint32(0, 0x04034b50, true); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true);
+      for (const [v, o] of [[l, 4], [c, 6]]) {
+        v.setUint16(o, 20, true); v.setUint16(o + 2, 0x800, true); v.setUint16(o + 4, f.method, true); v.setUint32(o + 6, 0x5a210000, true);
+        v.setUint32(o + 10, f.crc, true); v.setUint32(o + 14, f.csize, true); v.setUint32(o + 18, f.size, true); v.setUint16(o + 22, nb.length, true);
+      }
+      c.setUint32(42, off, true); parts.push(l, nb, f.raw); dir.push(c, nb);
+      off += 30 + nb.length + f.csize; dl += 46 + nb.length;
+    }
+    const e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true);
+    e.setUint16(8, files.size, true); e.setUint16(10, files.size, true); e.setUint32(12, dl, true); e.setUint32(16, off, true);
+    return new Blob([...parts, ...dir, e]);
+  }
+
+  // ---------- Lectura de modelos ----------
+  const attr = (s, k) => (s.match(new RegExp('(?:^|\\s)' + k + '\\s*=\\s*"([^"]*)"')) || [])[1];
+  const ID = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
+  const mat = s => { const m = s && s.trim().split(/\s+/).map(Number); return m && m.length === 12 && m.every(isFinite) ? m : ID; };
+  // a y luego b (vectores fila, como en la especificación 3MF)
+  const mul = (a, b) => { const r = []; for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) r.push(a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j] + (i === 3 ? b[9 + j] : 0)); return r; };
+  function invert(m) {
+    const [a, b, c, d, e, f, g, h, i] = m, D = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
+    const r = [e * i - f * h, c * h - b * i, b * f - c * e, f * g - d * i, a * i - c * g, c * d - a * f, d * h - e * g, b * g - a * h, a * e - b * d].map(x => x / D);
+    for (let j = 0; j < 3; j++) r.push(-(m[9] * r[j] + m[10] * r[3 + j] + m[11] * r[6 + j]));
+    return { m: r, det: D };
+  }
+  const apply = (m, V) => { const o = new Float32Array(V.length); for (let i = 0; i < V.length; i += 3) for (let j = 0; j < 3; j++) o[i + j] = V[i] * m[j] + V[i + 1] * m[3 + j] + V[i + 2] * m[6 + j] + m[9 + j]; return o; };
+
+  function readNumbers(t, a, b, tag, keys) {
+    let n = 0, cap = 3e5, out = new Float64Array(cap);
+    for (let p = t.indexOf(tag, a); p >= 0 && p < b; p = t.indexOf(tag, p + 8)) {
+      if (n + 3 > cap) { const o = new Float64Array(cap *= 2); o.set(out); out = o; }
+      for (const k of keys) { const q = t.indexOf(k, p) + k.length; out[n++] = +t.slice(q, t.indexOf('"', q)); }
+    }
+    return out.subarray(0, n);
+  }
+  const UNIT = { micron: .001, millimeter: 1, centimeter: 10, inch: 25.4, foot: 304.8, meter: 1000 };
+
+  async function read3mf(buf) {
+    const zip = readZip(buf), files = {}, meshes = [], warn = new Set();
+    for (const [name, f] of zip) if (/\.model$/i.test(name)) files[name] = { text: new TextDecoder().decode(await inflate(f)), objects: {} };
+    const rels = zip.has('_rels/.rels') ? new TextDecoder().decode(await inflate(zip.get('_rels/.rels'))) : '';
+    const rt = (rels.match(/<Relationship\b[^>]*3dmodel"[^>]*>/) || [''])[0];
+    const root = [(attr(rt, 'Target') || '').replace(/^\//, ''), '3D/3dmodel.model', ...Object.keys(files)].find(k => files[k]);
+    if (!root) fail('El 3MF no contiene ningún modelo.');
+    // piezas que no son geometría imprimible (modificadores, bloqueadores de soporte…)
+    const skip = new Set(), cfg = zip.get('Metadata/model_settings.config');
+    if (cfg) for (const m of new TextDecoder().decode(await inflate(cfg)).matchAll(/<part\b([^>]*)>/g)) if ((attr(m[1], 'subtype') || 'normal_part') !== 'normal_part') skip.add(attr(m[1], 'id'));
+    for (const name in files) {
+      const { text: t, objects } = files[name];
+      for (let p = t.indexOf('<object '); p >= 0;) {
+        const h = t.indexOf('>', p), end = t.indexOf('</object>', h), head = t.slice(p, h), o = { id: attr(head, 'id'), type: attr(head, 'type') || 'model', comps: [] };
+        const a = t.indexOf('<vertices', h), next = t.indexOf('<object ', h);
+        if (a > 0 && a < end) { o.a = a; o.vb = t.indexOf('</vertices>', a); o.b = t.indexOf('</triangles>', o.vb) + 12; }
+        else for (const m of t.slice(h, end).matchAll(/<component\b([^>]*)>/g)) o.comps.push({ id: attr(m[1], 'objectid'), file: (attr(m[1], '[\\w]+:path') || name).replace(/^\//, ''), m: mat(attr(m[1], 'transform')) });
+        objects[o.id] = o; p = next;
+      }
+    }
+    const rt0 = files[root].text, u = UNIT[attr((rt0.match(/<model\b[^>]*>/) || [''])[0], 'unit')] || 1, U = [u, 0, 0, 0, u, 0, 0, 0, u, 0, 0, 0], seen = new Set();
+    const walk = (file, id, m, depth, top) => {
+      const o = files[file] && files[file].objects[id]; if (!o || depth > 12) return;
+      if (o.a === undefined) { for (const c of o.comps) walk(c.file, c.id, mul(c.m, m), depth + 1, top); return; }
+      const key = file + '#' + id; if (seen.has(key)) return; seen.add(key);
+      if (o.type !== 'model' && o.type !== 'solidsupport' || skip.has(id) && !top) { warn.add('Los modificadores y bloqueadores de soporte se han dejado como estaban.'); return; }
+      const t = files[file].text;
+      const V = Float64Array.from(readNumbers(t, o.a, o.vb, '<vertex ', ['x="', 'y="', 'z="'])), F = Int32Array.from(readNumbers(t, o.vb, o.b, '<triangle ', ['v1="', 'v2="', 'v3="']));
+      if (!F.length) return;
+      const q = t.slice(o.vb, o.b); if (/ (paint_\w+|slic3rpe:\w+|mmu_\w+|pid)="/.test(q)) warn.add('El modelo tenía zonas pintadas (color, soportes o costura): se pierden, porque la malla es nueva.');
+      meshes.push({ file, a: o.a, b: o.b, m, V: apply(m, V), F });
+    };
+    const bi = rt0.indexOf('<build');
+    if (bi > 0) for (const m of rt0.slice(bi).matchAll(/<item\b([^>]*)>/g)) walk((attr(m[1], '[\\w]+:path') || root).replace(/^\//, ''), attr(m[1], 'objectid'), mul(mat(attr(m[1], 'transform')), U), 0, true);
+    if (!meshes.length) for (const id in files[root].objects) walk(root, id, U, 0, true);
+    if (!meshes.length) fail('El 3MF no contiene ninguna malla imprimible.');
+    return { kind: '3mf', zip, files, meshes, warn: [...warn] };
+  }
+
+  function readStl(buf) {
+    const d = new DataView(buf), n = buf.byteLength > 84 ? d.getUint32(80, true) : -1; let V;
+    if (buf.byteLength === 84 + n * 50) { V = new Float32Array(n * 9); for (let i = 0, p = 96, k = 0; i < n; i++, p += 14) for (let j = 0; j < 9; j++, p += 4) V[k++] = d.getFloat32(p, true); }
+    else {
+      const a = [], re = /vertex\s+(\S+)\s+(\S+)\s+(\S+)/g, t = new TextDecoder().decode(buf); let m;
+      while ((m = re.exec(t))) a.push(+m[1], +m[2], +m[3]); V = Float32Array.from(a);
+    }
+    if (V.length < 36 || !V.every(isFinite)) fail('No se ha podido leer el STL.');
+    return { kind: 'stl', meshes: [{ m: ID, V, F: Int32Array.from({ length: V.length / 3 }, (_, i) => i) }], warn: [] };
+  }
+
+  function weld(V, F) {
+    const n = V.length / 3, map = new Int32Array(n), bits = new Int32Array(Float32Array.from(V, x => x + 0).buffer);
+    let cap = 1; while (cap < n * 2) cap *= 2;
+    const tab = new Int32Array(cap).fill(-1), out = new Float32Array(V.length); let c = 0;
+    for (let i = 0; i < n; i++) {
+      const a = bits[i * 3], b = bits[i * 3 + 1], e = bits[i * 3 + 2];
+      let k = Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(e, 83492791); k = (k ^ k >>> 15) & cap - 1;
+      for (; ; k = k + 1 & cap - 1) { const j = tab[k]; if (j < 0) { tab[k] = i; map[i] = c; out[c * 3] = V[i * 3]; out[c * 3 + 1] = V[i * 3 + 1]; out[c * 3 + 2] = V[i * 3 + 2]; c++; break; }
+        if (bits[j * 3] === a && bits[j * 3 + 1] === b && bits[j * 3 + 2] === e) { map[i] = map[j]; break; } }
+    }
+    const G = []; for (let i = 0; i < F.length; i += 3) { const a = map[F[i]], b = map[F[i + 1]], e = map[F[i + 2]]; if (a !== b && b !== e && a !== e) G.push(a, b, e); }
+    return { V: out.slice(0, c * 3), F: Int32Array.from(G) };
+  }
+  function measure(V, F) {
+    const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; let area = 0, vol = 0;
+    for (let i = 0; i < V.length; i++) { const k = i % 3; if (V[i] < lo[k]) lo[k] = V[i]; if (V[i] > hi[k]) hi[k] = V[i]; }
+    for (let i = 0; i < F.length; i += 3) {
+      const a = F[i] * 3, b = F[i + 1] * 3, c = F[i + 2] * 3, ux = V[b] - V[a], uy = V[b + 1] - V[a + 1], uz = V[b + 2] - V[a + 2], vx = V[c] - V[a], vy = V[c + 1] - V[a + 1], vz = V[c + 2] - V[a + 2];
+      const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; area += hypot(x, y, z) / 2; vol += (V[a] * x + V[a + 1] * y + V[a + 2] * z) / 6;
+    }
+    return { lo, hi, area, vol };
+  }
+  function openEdges(F, nv) {
+    // suma con signo por arista: 0 en una malla cerrada
+    let cap = 1; while (cap < F.length * 2) cap *= 2; const K = new Float64Array(cap).fill(-1), C = new Int8Array(cap); let bad = 0;
+    for (let i = 0; i < F.length; i++) { const a = F[i], b = F[i % 3 === 2 ? i - 2 : i + 1], key = min(a, b) * nv + max(a, b); let k = (Math.imul(min(a, b), 73856093) ^ Math.imul(max(a, b), 19349663)); k = (k ^ k >>> 15) & cap - 1; while (K[k] !== -1 && K[k] !== key) k = k + 1 & cap - 1; K[k] = key; C[k] += a < b ? 1 : -1; }
+    for (let k = 0; k < cap; k++) if (C[k]) bad++; return bad;
+  }
+
+  // ---------- Geometría básica ----------
+  let qx = 0, qy = 0, qz = 0; // último punto más cercano
+  function near(px, py, pz, V, a, b, c) { // distancia² de p al triángulo (Ericson)
+    const ax = V[a], ay = V[a + 1], az = V[a + 2], abx = V[b] - ax, aby = V[b + 1] - ay, abz = V[b + 2] - az, acx = V[c] - ax, acy = V[c + 1] - ay, acz = V[c + 2] - az;
+    const apx = px - ax, apy = py - ay, apz = pz - az, d1 = abx * apx + aby * apy + abz * apz, d2 = acx * apx + acy * apy + acz * apz; let v = 0, w = 0;
+    if (d1 > 0 || d2 > 0) {
+      const ab = abx * abx + aby * aby + abz * abz, ac = acx * acx + acy * acy + acz * acz, bc = abx * acx + aby * acy + abz * acz;
+      const d3 = d1 - ab, d4 = d2 - bc, d5 = d1 - bc, d6 = d2 - ac;
+      if (d3 >= 0 && d4 <= d3) v = 1; else if (d6 >= 0 && d5 <= d6) w = 1;
+      else {
+        const vc = d1 * d4 - d3 * d2, vb = d5 * d2 - d1 * d6, va = d3 * d6 - d5 * d4;
+        if (vc <= 0 && d1 >= 0 && d3 <= 0) v = d1 / (d1 - d3);
+        else if (vb <= 0 && d2 >= 0 && d6 <= 0) w = d2 / (d2 - d6);
+        else if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) { w = (d4 - d3) / (d4 - d3 + d5 - d6); v = 1 - w; }
+        else { const q = 1 / (va + vb + vc); v = vb * q; w = vc * q; }
+      }
+    }
+    qx = ax + abx * v + acx * w; qy = ay + aby * v + acy * w; qz = az + abz * v + acz * w;
+    const x = px - qx, y = py - qy, z = pz - qz; return x * x + y * y + z * z;
+  }
+  const far = (V, a, b, c, x, y, z) => sqrt(max((V[a] - x) ** 2 + (V[a + 1] - y) ** 2 + (V[a + 2] - z) ** 2, (V[b] - x) ** 2 + (V[b + 1] - y) ** 2 + (V[b + 2] - z) ** 2, (V[c] - x) ** 2 + (V[c + 1] - y) ** 2 + (V[c + 2] - z) ** 2));
+  // Cruces de la malla con las rectas paralelas al eje A: decide qué está dentro.
+  function crossings(V, F, A, lo, h, nu, nv) {
+    const u = (A + 1) % 3, v = (A + 2) % 3, cnt = new Int32Array(nu * nv + 1); let Z, S;
+    const e = (i, j, x, y) => { let s = 1; if (i > j) { const t = i; i = j; j = t; s = -1; } const r = (V[j * 3 + u] - V[i * 3 + u]) * (y - V[i * 3 + v]) - (V[j * 3 + v] - V[i * 3 + v]) * (x - V[i * 3 + u]); return (r >= 0 ? 1 : -1) * s * (abs(r) + 1e-300); };
+    for (let pass = 0; pass < 2; pass++) {
+      for (let f = 0; f < F.length; f += 3) {
+        const a = F[f], b = F[f + 1], c = F[f + 2], x0 = V[a * 3 + u], x1 = V[b * 3 + u], x2 = V[c * 3 + u], y0 = V[a * 3 + v], y1 = V[b * 3 + v], y2 = V[c * 3 + v];
+        const i0 = max(0, ceil((min(x0, x1, x2) - lo[u]) / h)), i1 = min(nu - 1, floor((max(x0, x1, x2) - lo[u]) / h)), j0 = max(0, ceil((min(y0, y1, y2) - lo[v]) / h)), j1 = min(nv - 1, floor((max(y0, y1, y2) - lo[v]) / h));
+        for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+          const x = lo[u] + i * h, y = lo[v] + j * h, p = e(b, c, x, y), q = e(c, a, x, y), r = e(a, b, x, y);
+          if (!(p > 0 && q > 0 && r > 0 || p < 0 && q < 0 && r < 0)) continue;
+          const k = i * nv + j; if (!pass) { cnt[k + 1]++; continue; }
+          const o = cnt[k]++, D = p + q + r; Z[o] = (V[a * 3 + A] * p + V[b * 3 + A] * q + V[c * 3 + A] * r) / D; S[o] = p > 0 ? 1 : -1;
+        }
+      }
+      if (!pass) { for (let k = 0; k < nu * nv; k++) cnt[k + 1] += cnt[k]; Z = new Float64Array(cnt[nu * nv]); S = new Int8Array(Z.length); }
+    }
+    for (let k = nu * nv; k > 0; k--) cnt[k] = cnt[k - 1]; cnt[0] = 0;
+    for (let k = 0; k < nu * nv; k++) for (let i = cnt[k] + 1; i < cnt[k + 1]; i++) { const z = Z[i], s = S[i]; let j = i - 1; for (; j >= cnt[k] && Z[j] > z; j--) { Z[j + 1] = Z[j]; S[j + 1] = S[j]; } Z[j + 1] = z; S[j + 1] = s; }
+    return { cnt, Z, S };
+  }
+
+  // ---------- Dirección y fase del punto ----------
+  const OFF = []; for (let z = -1; z < 2; z++) for (let y = -1; y < 2; y++) for (let x = -1; x < 2; x++) { const d = x * x + y * y + z * z; if (d > 0 && d < 3) OFF.push([x, y, z, 1 / d]); }
+
+  function coarsen(L) {
+    const { n, X, N, off, nb, w } = L, M = new Int32Array(n).fill(-1); let m = 0;
+    for (let i = 0; i < n; i++) if (M[i] < 0) {
+      let b = -1, s = 0; for (let e = off[i]; e < off[i + 1]; e++) { const j = nb[e]; if (M[j] >= 0) continue; const d = hypot(X[i * 3] - X[j * 3], X[i * 3 + 1] - X[j * 3 + 1], X[i * 3 + 2] - X[j * 3 + 2]), q = (N[i * 3] * N[j * 3] + N[i * 3 + 1] * N[j * 3 + 1] + N[i * 3 + 2] * N[j * 3 + 2]) / d; if (q > s) { s = q; b = j; } }
+      M[i] = m; if (b >= 0) M[b] = m; m++;
+    }
+    const C = { n: m, X: new Float32Array(m * 3), N: new Float32Array(m * 3), M, off: new Int32Array(m + 1), nb: null, w: null, sz: new Float32Array(m) };
+    for (let i = 0; i < n; i++) { const c = M[i], s = L.sz ? L.sz[i] : 1; C.sz[c] += s; for (let k = 0; k < 3; k++) { C.X[c * 3 + k] += X[i * 3 + k] * s; C.N[c * 3 + k] += N[i * 3 + k] * s; } }
+    for (let c = 0; c < m; c++) { const l = hypot(C.N[c * 3], C.N[c * 3 + 1], C.N[c * 3 + 2]) || 1; for (let k = 0; k < 3; k++) { C.X[c * 3 + k] /= C.sz[c]; C.N[c * 3 + k] /= l; } }
+    const kids = new Int32Array(m * 2).fill(-1); for (let i = 0; i < n; i++) kids[M[i] * 2 + (kids[M[i] * 2] >= 0 ? 1 : 0)] = i;
+    const NB = new Int32Array(nb.length), WW = new Float32Array(nb.length), at = new Int32Array(m).fill(-1); let q = 0;
+    for (let c = 0; c < m; c++) { const s = q; for (let k = 0; k < 2; k++) { const i = kids[c * 2 + k]; if (i < 0) continue; for (let e = off[i]; e < off[i + 1]; e++) { const j = M[nb[e]]; if (j === c) continue; if (at[j] < s) { at[j] = q; NB[q] = j; WW[q++] = w[e]; } else WW[at[j]] += w[e]; } } C.off[c + 1] = q; }
+    C.nb = NB.slice(0, q); C.w = WW.slice(0, q); return C;
+  }
+
+  function solveField(L0, target, H, W, angle) {
+    const Ls = [L0]; while (Ls.at(-1).n > 60 && Ls.length < 24) { const c = coarsen(Ls.at(-1)); if (c.n > Ls.at(-1).n * .92) break; Ls.push(c); }
+    // campo "hacia arriba": se fija donde la pared es vertical y se difunde en cimas y bases
+    L0.B = target; L0.m = new Float32Array(L0.n); 
+    for (let i = 0; i < L0.n; i++) { const q = L0.B[i * 3] ** 2 + L0.B[i * 3 + 1] ** 2 + L0.B[i * 3 + 2] ** 2; let s = 0; for (let e = L0.off[i]; e < L0.off[i + 1]; e++) s += L0.w[e]; L0.m[i] = .06 * s * q + 1e-9; const l = L0.m[i] / (sqrt(q) || 1); L0.B[i * 3] *= l; L0.B[i * 3 + 1] *= l; L0.B[i * 3 + 2] *= l; }
+    for (let l = 1; l < Ls.length; l++) { const f = Ls[l - 1], c = Ls[l]; c.B = new Float32Array(c.n * 3); c.m = new Float32Array(c.n); for (let i = 0; i < f.n; i++) { const j = c.M[i]; c.m[j] += f.m[i]; for (let k = 0; k < 3; k++) c.B[j * 3 + k] += f.B[i * 3 + k]; } }
+    for (let l = Ls.length - 1; l >= 0; l--) {
+      const c = Ls[l], G = c.G = new Float32Array(c.n * 3), { off, nb, w, N, B, m } = c;
+      if (l < Ls.length - 1) { const u = Ls[l + 1]; for (let i = 0; i < c.n; i++) for (let k = 0; k < 3; k++) G[i * 3 + k] = u.G[u.M[i] * 3 + k]; }
+      for (let it = 0; it < (l ? 24 : 16); it++) for (let i = 0; i < c.n; i++) {
+        let x = B[i * 3], y = B[i * 3 + 1], z = B[i * 3 + 2], s = m[i]; for (let e = off[i]; e < off[i + 1]; e++) { const j = nb[e] * 3, q = w[e]; x += G[j] * q; y += G[j + 1] * q; z += G[j + 2] * q; s += q; }
+        const a = N[i * 3], b = N[i * 3 + 1], d = N[i * 3 + 2], t = x * a + y * b + z * d; s = 1 / (s || 1); G[i * 3] = (x - t * a) * s; G[i * 3 + 1] = (y - t * b) * s; G[i * 3 + 2] = (z - t * d) * s;
+      }
+    }
+    const ca = cos(angle), sa = sin(angle);
+    for (const c of Ls) { c.R = new Float32Array(c.n * 3); const { G, R, N } = c; for (let i = 0; i < c.n * 3; i += 3) {
+      let x = G[i], y = G[i + 1], z = G[i + 2], l = hypot(x, y, z); if (l < 1e-12) { x = N[i + 1]; y = -N[i]; z = 0; l = hypot(x, y) || 1; } x /= l; y /= l; z /= l;
+      const a = N[i], b = N[i + 1], d = N[i + 2], rx = y * d - z * b, ry = z * a - x * d, rz = x * b - y * a;
+      G[i] = (x * ca + rx * sa) / H; G[i + 1] = (y * ca + ry * sa) / H; G[i + 2] = (z * ca + rz * sa) / H; R[i] = (rx * ca - x * sa) / W; R[i + 1] = (ry * ca - y * sa) / W; R[i + 2] = (rz * ca - z * sa) / W; } }
+    // fases: cada nodo se pone de acuerdo con sus vecinos, de lo grueso a lo fino
+    const phase = key => {
+      let up = null;
+      for (let l = Ls.length - 1; l >= 0; l--) {
+        const c = Ls[l], g = c[key], { X, off, nb, w } = c, P = new Float32Array(c.n * 2), cs = new Float32Array(nb.length), sn = new Float32Array(nb.length);
+        for (let i = 0; i < c.n; i++) for (let e = off[i]; e < off[i + 1]; e++) { const j = nb[e], o = PI * ((g[i * 3] + g[j * 3]) * (X[j * 3] - X[i * 3]) + (g[i * 3 + 1] + g[j * 3 + 1]) * (X[j * 3 + 1] - X[i * 3 + 1]) + (g[i * 3 + 2] + g[j * 3 + 2]) * (X[j * 3 + 2] - X[i * 3 + 2])); cs[e] = cos(o) * w[e]; sn[e] = sin(o) * w[e]; }
+        if (!up) for (let i = 0; i < c.n; i++) { P[i * 2] = cos(i * 2.4); P[i * 2 + 1] = sin(i * 2.4); }
+        else { const u = Ls[l + 1], ug = u[key]; for (let i = 0; i < c.n; i++) { const j = u.M[i], o = PI * ((g[i * 3] + ug[j * 3]) * (X[i * 3] - u.X[j * 3]) + (g[i * 3 + 1] + ug[j * 3 + 1]) * (X[i * 3 + 1] - u.X[j * 3 + 1]) + (g[i * 3 + 2] + ug[j * 3 + 2]) * (X[i * 3 + 2] - u.X[j * 3 + 2])), a = cos(o), b = sin(o); P[i * 2] = up[j * 2] * a - up[j * 2 + 1] * b; P[i * 2 + 1] = up[j * 2] * b + up[j * 2 + 1] * a; } }
+        const its = l > 3 ? 50 : l ? 40 : 24;
+        for (let it = 0; it < its; it++) for (let i = 0; i < c.n; i++) { let a = 0, b = 0; for (let e = off[i]; e < off[i + 1]; e++) { const j = nb[e] * 2; a += P[j] * cs[e] + P[j + 1] * sn[e]; b += P[j + 1] * cs[e] - P[j] * sn[e]; } const q = sqrt(a * a + b * b); if (q > 1e-9) { P[i * 2] = a / q; P[i * 2 + 1] = b / q; } }
+        up = P;
+      }
+      return up;
+    };
+    progress('Contando filas'); const pv = phase('G'); progress('Contando columnas'); const pu = phase('R');
+    return { G: L0.G, R: L0.R, pu, pv };
+  }
+
+  // ---------- Dibujo de un punto (una V) ----------
+  const TN = 96;
+  function stitch(W, H, blur) {
+    let Z = new Float32Array(TN * TN); const a = .98 * H, b = .285 * W, sx = sin(PI / 6), cx = cos(PI / 6);
+    for (let i = 0; i < TN; i++) for (let j = 0; j < TN; j++) { const u = (i + .5) / TN * W, v = (j + .5) / TN * H; let z = 0;
+      for (const s of [-1, 1]) for (let du = -1; du < 2; du++) for (let k = -2; k < 3; k++) { const x = u - W / 2 - s * W / 4 - du * W, y = v - H / 2 - k * H, p = s * sx * x + cx * y, q = cx * x - s * sx * y, r = 1 - (abs(p) / a) ** 2.4 - (q / b) ** 2; if (r > 0) z = max(z, sqrt(r) * (1 - .1 * p / a)); }
+      Z[i * TN + j] = z; }
+    for (const [axis, len] of [[0, W], [1, H]]) { const s = blur / len * TN, r = ceil(s * 2.5), o = new Float32Array(TN * TN); let t = 0; const k = []; for (let i = -r; i <= r; i++) { const g = Math.exp(-i * i / (2 * s * s)); k.push(g); t += g; }
+      for (let i = 0; i < TN; i++) for (let j = 0; j < TN; j++) { let q = 0; for (let d = -r; d <= r; d++) q += k[d + r] * (axis ? Z[i * TN + (j + d + TN * 4) % TN] : Z[((i + d + TN * 4) % TN) * TN + j]); o[i * TN + j] = q / t; } Z = o; }
+    return Z;
+  }
+
+  // ---------- Tabla de marching cubes generada (caras ambiguas siempre igual: malla cerrada) ----------
+  const EDGE = [], TABLE = (() => {
+    const id = {}; for (let a = 0; a < 3; a++) for (let c = 0; c < 8; c++) if (!(c >> a & 1)) { id[c + ',' + (c | 1 << a)] = id[(c | 1 << a) + ',' + c] = EDGE.length; EDGE.push([c & 1, c >> 1 & 1, c >> 2, a]); }
+    const faces = []; for (let a = 0; a < 3; a++) { const u = 1 << (a + 1) % 3, v = 1 << (a + 2) % 3; faces.push([0, v, u | v, u], [0, u, u | v, v].map(x => x | 1 << a)); }
+    const on = Array.from({ length: 12 }, () => new Set()); faces.forEach((f, k) => f.forEach((c, i) => on[id[c + ',' + f[(i + 1) % 4]]].add(k)));
+    const share = (a, b) => [...on[a]].some(k => on[b].has(k));
+    const tri = p => { // triangula evitando diagonales apoyadas en una cara del cubo
+      if (p.length < 4) return p.length === 3 ? [p] : []; let best = null;
+      const go = (q, acc, bad) => { if (best && bad >= best.bad) return; if (q.length === 3) { best = { bad, t: [...acc, q] }; return; } for (let i = 0; i < q.length; i++) { const a = q[(i + q.length - 1) % q.length], b = q[(i + 1) % q.length]; go(q.filter((_, j) => j !== i), [...acc, [a, q[i], b]], bad + (share(a, b) ? 1 : 0)); } };
+      go(p, [], 0); return best.t; };
+    return Array.from({ length: 256 }, (_, m) => {
+      const next = {}; for (const f of faces) for (let i = 0; i < 4; i++) if (m >> f[i] & 1 && !(m >> f[(i + 3) % 4] & 1)) { let j = i; while (m >> f[(j + 1) % 4] & 1) j++; next[id[f[j % 4] + ',' + f[(j + 1) % 4]]] = id[f[(i + 3) % 4] + ',' + f[i]]; }
+      const out = []; for (const s in next) { if (next[s] === undefined) continue; const loop = []; let e = +s; while (next[e] !== undefined) { loop.push(e); const n = next[e]; next[e] = undefined; e = n; } for (const t of tri(loop)) out.push(t[0], t[2], t[1]); }
+      return out; });
+  })();
+
+  // ---------- Proceso completo de una malla (en mm, Z hacia arriba) ----------
+  const estimate = (area, h) => round(3.3 * area / (h * h));
+
+  function knit(V, F, P, mask) {
+    const W = P.stitch, H = W * .79, A = P.relief, h = P.voxel, box = measure(V, F), { lo: mn, hi: mx } = box, zmin = mn[2], nf = F.length;
+    const closed = openEdges(F, V.length / 3) === 0, axes = closed ? [2] : [0, 1, 2];
+    // --- rejilla gruesa: versión suave del modelo ---
+    progress('Midiendo la forma');
+    let c = W / 5.2; const pad = 4; const dimc = () => mn.map((v, k) => ceil((mx[k] - v) / c) + 2 * pad + 1); while (dimc().reduce((a, b) => a * b) > 4e7) c *= 1.1;
+    const [cx, cy, cz] = dimc(), cl = mn.map(v => v - pad * c + .0137 * c), S = new Float32Array(cx * cy * cz).fill(4 * c * c), R2 = 2 * c;
+    for (let f = 0; f < nf; f += 3) { const a = F[f] * 3, b = F[f + 1] * 3, d = F[f + 2] * 3, r = [0, 1, 2].map(k => [max(0, ceil((min(V[a + k], V[b + k], V[d + k]) - R2 - cl[k]) / c)), floor((max(V[a + k], V[b + k], V[d + k]) + R2 - cl[k]) / c)]), gx = (V[a] + V[b] + V[d]) / 3, gy = (V[a + 1] + V[b + 1] + V[d + 1]) / 3, gz = (V[a + 2] + V[b + 2] + V[d + 2]) / 3, gr = far(V, a, b, d, gx, gy, gz);
+      for (let z = r[2][0]; z <= min(r[2][1], cz - 1); z++) for (let y = r[1][0]; y <= min(r[1][1], cy - 1); y++) for (let x = r[0][0]; x <= min(r[0][1], cx - 1); x++) { const i = (z * cy + y) * cx + x, X = cl[0] + x * c, Y = cl[1] + y * c, Z = cl[2] + z * c, e = sqrt((X - gx) ** 2 + (Y - gy) ** 2 + (Z - gz) ** 2) - gr; if (e > 0 && e * e >= S[i]) continue; const q = near(X, Y, Z, V, a, b, d); if (q < S[i]) S[i] = q; } }
+    const id = new Int32Array(S.length).fill(-1), vote = new Int8Array(S.length), dim = [cx, cy, cz], st = [1, cx, cx * cy]; let n = 0;
+    for (const a of axes) { const u = (a + 1) % 3, v = (a + 2) % 3, { cnt, Z, S: sg } = crossings(V, F, a, cl, c, dim[u], dim[v]); for (let i = 0; i < dim[u]; i++) for (let j = 0; j < dim[v]; j++) { let k = cnt[i * dim[v] + j], e = cnt[i * dim[v] + j + 1], w = 0; for (let t = 0, p = i * st[u] + j * st[v]; t < dim[a]; t++, p += st[a]) { const z = cl[a] + t * c; while (k < e && Z[k] <= z) w += sg[k++]; vote[p] += w ? 1 : -1; } } }
+    for (let i = 0; i < S.length; i++) { const q = sqrt(S[i]); if (q < 1.8 * c) id[i] = n++; S[i] = vote[i] > 0 ? -q : q; }
+    { // suavizado gaussiano separable
+      const s = 1.5, r = 4, k = []; let t = 0; for (let i = -r; i <= r; i++) { k.push(Math.exp(-i * i / (2 * s * s))); t += k.at(-1); }
+      const line = new Float32Array(max(cx, cy, cz) + 2 * r); for (let a = 0; a < 3; a++) { const u = (a + 1) % 3, v = (a + 2) % 3, L = dim[a]; for (let i = 0; i < dim[u]; i++) for (let j = 0; j < dim[v]; j++) { const p = i * st[u] + j * st[v]; for (let q = -r; q < L + r; q++) line[q + r] = S[p + clamp(q, 0, L - 1) * st[a]]; for (let q = 0; q < L; q++) { let o = 0; for (let e = 0; e <= 2 * r; e++) o += line[q + e] * k[e]; S[p + q * st[a]] = o / t; } } }
+    }
+    // --- nodos de la superficie ---
+    progress('Orientando el punto');
+    const X = new Float32Array(n * 3); let N = new Float32Array(n * 3); const cell = new Int32Array(n);
+    for (let z = 0, i = 0; z < cz; z++) for (let y = 0; y < cy; y++) for (let x = 0; x < cx; x++, i++) { const k = id[i]; if (k < 0) continue; cell[k] = i; X[k * 3] = cl[0] + x * c; X[k * 3 + 1] = cl[1] + y * c; X[k * 3 + 2] = cl[2] + z * c; for (let a = 0; a < 3; a++) N[k * 3 + a] = S[i + st[a]] - S[i - st[a]]; }
+    const unit = N => { for (let i = 0; i < N.length; i += 3) { const l = hypot(N[i], N[i + 1], N[i + 2]) || 1; N[i] /= l; N[i + 1] /= l; N[i + 2] /= l; } }; unit(N);
+    const D = OFF.map(o => o[0] + o[1] * cx + o[2] * cx * cy), O = new Int32Array(n + 1), Q = new Int32Array(n * 18), w = new Float32Array(n * 18);
+    for (let pass = 0; pass < 4; pass++) { const M = Float32Array.from(N); let q = 0; for (let i = 0; i < n; i++) { for (let e = 0; e < 18; e++) { const j = id[cell[i] + D[e]]; if (j === undefined || j < 0) continue; const d = N[i * 3] * N[j * 3] + N[i * 3 + 1] * N[j * 3 + 1] + N[i * 3 + 2] * N[j * 3 + 2]; if (d < .1) continue; Q[q] = j; w[q++] = d * OFF[e][3]; for (let k = 0; k < 3; k++) M[i * 3 + k] += N[j * 3 + k] * d * .3; } O[i + 1] = q; } if (pass < 3) { N = M; unit(N); } }
+    const L0 = { n, X, N, off: O, nb: Q.slice(0, O[n]), w: w.slice(0, O[n]) }, T = new Float32Array(n * 3);
+    let wy = 0, wz = 0, wr = 1; const wrap = P.wrap != null, zh = wrap ? zmin + P.wrap * (mx[2] - zmin) : 1e9;
+    if (wrap) { let a = 1e9, b = -1e9; for (let i = 0; i < V.length; i += 3) if (V[i + 2] > zh) { a = min(a, V[i + 1]); b = max(b, V[i + 1]); } wy = (a + b) / 2; wz = (zh + mx[2]) / 2; wr = max(1, min(b - a, mx[2] - zh) / 2); }
+    for (let i = 0; i < n * 3; i += 3) { let y = 0, z = 1; if (X[i + 2] > zh) { const a = X[i + 1] - wy, b = X[i + 2] - wz, r = hypot(a, b) || 1, q = min(1, r / (wr * .4)); y = b / r * q; z = -a / r * q; } const d = y * N[i + 1] + z * N[i + 2]; T[i] = -d * N[i]; T[i + 1] = y - d * N[i + 1]; T[i + 2] = z - d * N[i + 2]; }
+    const fld = solveField(L0, T, H, W, (P.angle || 0) * PI / 180), { G, R, pu, pv } = fld;
+
+    // --- rejilla fina dispersa: solo ladrillos de 16³ junto a la superficie ---
+    progress('Tejiendo'); const band = .62 * A + 1.8 * h, m0 = ceil((.6 * A) / h) + 3, lo = [mn[0] - m0 * h + .0137 * h, mn[1] - m0 * h + .0171 * h, zmin - m0 * h], bd = mn.map((_, k) => ceil((mx[k] + m0 * h - lo[k]) / h / 16) + 1), [bx, by, bz] = bd, bh = 16 * h, map = new Int32Array(bx * by * bz).fill(-1); let nb = 0; const pos = [];
+    const each = (f, fn) => { const a = F[f] * 3, b = F[f + 1] * 3, d = F[f + 2] * 3, r = [0, 1, 2].map(k => [ceil((min(V[a + k], V[b + k], V[d + k]) - band - lo[k]) / h), floor((max(V[a + k], V[b + k], V[d + k]) + band - lo[k]) / h)]);
+      const big = (r[0][1] - r[0][0] > 40) + (r[1][1] - r[1][0] > 40) + (r[2][1] - r[2][0] > 40) > 1, lim = (band + bh * .87) ** 2;
+      for (let z = max(0, r[2][0] >> 4); z <= r[2][1] >> 4; z++) for (let y = max(0, r[1][0] >> 4); y <= r[1][1] >> 4; y++) for (let x = max(0, r[0][0] >> 4); x <= r[0][1] >> 4; x++) if (!big || near(lo[0] + (x + .5) * bh, lo[1] + (y + .5) * bh, lo[2] + (z + .5) * bh, V, a, b, d) <= lim) fn(x, y, z, r, a, b, d); };
+    for (let f = 0; f < nf; f += 3) each(f, (x, y, z) => { const k = (z * by + y) * bx + x; if (map[k] < 0) { map[k] = nb++; pos.push(x, y, z); } });
+    let B, J; try { B = new Float32Array(nb * 4096).fill(band * band); J = new Int32Array(nb * 4096).fill(-1); } catch { fail('No hay memoria suficiente para este detalle. Prueba con «Borrador» o con puntos más grandes.'); }
+    for (let f = 0; f < nf; f += 3) {
+      if (f % 60000 === 0) progress('Tejiendo', f / nf * .4);
+      const a = F[f] * 3, b = F[f + 1] * 3, d = F[f + 2] * 3, ux = V[b] - V[a], uy = V[b + 1] - V[a + 1], uz = V[b + 2] - V[a + 2], vx = V[d] - V[a], vy = V[d + 1] - V[a + 1], vz = V[d + 2] - V[a + 2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l; const k0 = nx * V[a] + ny * V[a + 1] + nz * V[a + 2], gx = (V[a] + V[b] + V[d]) / 3, gy = (V[a + 1] + V[b + 1] + V[d + 1]) / 3, gz = (V[a + 2] + V[b + 2] + V[d + 2]) / 3, gr = far(V, a, b, d, gx, gy, gz), gl = (gr + band) ** 2;
+      each(f, (x, y, z, r) => { const base = map[(z * by + y) * bx + x] * 4096, x0 = max(r[0][0], x * 16), x1 = min(r[0][1], x * 16 + 15), y0 = max(r[1][0], y * 16), y1 = min(r[1][1], y * 16 + 15), z0 = max(r[2][0], z * 16), z1 = min(r[2][1], z * 16 + 15);
+        for (let k = z0; k <= z1; k++) for (let j = y0; j <= y1; j++) { const py = lo[1] + j * h, pz = lo[2] + k * h, e = ny * py + nz * pz - k0, yz = (py - gy) ** 2 + (pz - gz) ** 2; if (yz >= gl) continue; let i = base + ((k & 15) << 8 | (j & 15) << 4 | x0 & 15); for (let q = x0; q <= x1; q++, i++) { const px = lo[0] + q * h, t = nx * px + e; const T = B[i]; if (t * t >= T) continue; const u = sqrt(yz + (px - gx) * (px - gx)) - gr; if (u > 0 && u * u >= T) continue; const s = near(px, py, pz, V, a, b, d); if (s < B[i]) { B[i] = s; J[i] = f; } } } });
+    }
+    const sgn = new Int8Array(nb * 4096), fd = bd.map(k => k * 16);
+    for (const a of axes) { const u = (a + 1) % 3, v = (a + 2) % 3, { cnt, Z, S: sg } = crossings(V, F, a, lo, h, fd[u], fd[v]), bs = [1, bx, bx * by], ls = [0, 4, 8];
+      for (let i = 0; i < fd[u]; i++) for (let j = 0; j < fd[v]; j++) { const kk = i * fd[v] + j; let k = cnt[kk], e = cnt[kk + 1], wn = 0; const bk = (i >> 4) * bs[u] + (j >> 4) * bs[v], li = (i & 15) << ls[u] | (j & 15) << ls[v]; for (let t = 0; t < bd[a]; t++) { const s = map[bk + t * bs[a]]; if (s < 0) continue; for (let q = 0; q < 16; q++) { const z = lo[a] + (t * 16 + q) * h; while (k < e && Z[k] <= z) wn += sg[k++]; sgn[s * 4096 + li + (q << ls[a])] += wn ? 1 : -1; } } } }
+
+    // --- relieve en cada vóxel ---
+    const tile = stitch(W, H, max(.3 * h, .02 * W)), mk = mask && mask.data, inv = mask && 1 / mask.cell, sig = 1.5 * c, k26 = W / 2.6, tex = (u, v) => { u = (u - floor(u)) * TN - .5; v = (v - floor(v)) * TN - .5; const a = floor(u), b = floor(v), f = u - a, g = v - b, a0 = (a + TN) % TN * TN, a1 = (a + 1) % TN * TN, b0 = (b + TN) % TN, b1 = (b + 1) % TN; return (1 - f) * ((1 - g) * tile[a0 + b0] + g * tile[a0 + b1]) + f * ((1 - g) * tile[a1 + b0] + g * tile[a1 + b1]); };
+    const smoothAt = (x, y, z) => { if (!mk) return 0; const [mx, my, mz] = mask.dim, a = clamp((x - mask.lo[0]) * inv - .5, 0, mx - 1.001), b = clamp((y - mask.lo[1]) * inv - .5, 0, my - 1.001), d = clamp((z - mask.lo[2]) * inv - .5, 0, mz - 1.001), i = a | 0, j = b | 0, k = d | 0, f = a - i, g = b - j, e = d - k, o = (k * my + j) * mx + i, s = mx * my; return ((1 - e) * ((1 - g) * (mk[o] * (1 - f) + mk[o + 1] * f) + g * (mk[o + mx] * (1 - f) + mk[o + mx + 1] * f)) + e * ((1 - g) * (mk[o + s] * (1 - f) + mk[o + s + 1] * f) + g * (mk[o + s + mx] * (1 - f) + mk[o + s + mx + 1] * f))) / 255; };
+    for (let s = 0; s < nb; s++) {
+      if (s % 200 === 0) progress('Tejiendo', .4 + s / nb * .5);
+      const gx = pos[s * 3] * 16, gy = pos[s * 3 + 1] * 16, gz = pos[s * 3 + 2] * 16;
+      for (let i = s * 4096, e = i + 4096; i < e; i++) {
+        const l = i & 4095, pz = lo[2] + (gz + (l >> 8)) * h, t = J[i], sg = sgn[i] > 0 ? -1 : 1; let val;
+        if (t < 0) val = sg * band; else {
+          near(lo[0] + (gx + (l & 15)) * h, lo[1] + (gy + (l >> 4 & 15)) * h, pz, V, F[t] * 3, F[t + 1] * 3, F[t + 2] * 3);
+          const x = qx, y = qy, z = qz, fx = (x - cl[0]) / c, fy = (y - cl[1]) / c, fz = (z - cl[2]) / c, ix = floor(fx), iy = floor(fy), iz = floor(fz), rx = fx - ix, ry = fy - iy, rz = fz - iz, o = (iz * cy + iy) * cx + ix, bi = id[o + (rx > .5) + (ry > .5) * cx + (rz > .5) * cx * cy] * 3, nx = N[bi], ny = N[bi + 1], nz = N[bi + 2];
+          let ua = 0, ub = 0, va = 0, vb = 0, sm = 0, wt = 0;
+          for (let k = 0; k < 8; k++) { const g = o + (k & 1) + (k >> 1 & 1) * cx + (k >> 2) * cx * cy, w0 = (k & 1 ? rx : 1 - rx) * (k & 2 ? ry : 1 - ry) * (k & 4 ? rz : 1 - rz); sm += w0 * S[g]; const j = id[g]; if (j < 0 || w0 < 1e-4) continue; const p = j * 3, d = N[p] * nx + N[p + 1] * ny + N[p + 2] * nz; if (d <= 0) continue; const ww = w0 * d, dx = x - X[p], dy = y - X[p + 1], dz = z - X[p + 2]; wt += ww;
+            let a = TAU * (R[p] * dx + R[p + 1] * dy + R[p + 2] * dz), q = cos(a) * ww, r = sin(a) * ww; ua += pu[j * 2] * q - pu[j * 2 + 1] * r; ub += pu[j * 2] * r + pu[j * 2 + 1] * q; a = TAU * (G[p] * dx + G[p + 1] * dy + G[p + 2] * dz); q = cos(a) * ww; r = sin(a) * ww; va += pv[j * 2] * q - pv[j * 2 + 1] * r; vb += pv[j * 2] * r + pv[j * 2 + 1] * q; }
+          wt = wt || 1; const am = min(hypot(ua, ub), hypot(va, vb)) / wt, q = smooth(am, .15, .6), hh = tex(Math.atan2(ub, ua) / TAU, Math.atan2(vb, va) / TAU) * q + .45 * (1 - q);
+          const g = P.seams ? smooth(-sm / .82 / sig, .2, .46) : 0; let k = 1 - smoothAt(x, y, z); if (P.flat) k *= smooth(z - zmin - .35 * k26, -.1 * k26, .45 * k26);
+          val = sg * sqrt(B[i]) - k * ((1 - g) * A * (hh - .42) - g * .2 * A);
+        }
+        if (P.flat && zmin - pz > val) val = zmin - pz;
+        B[i] = val;
+      }
+    }
+
+    // --- extracción de la superficie ---
+    progress('Cerrando la malla', .92);
+    const at = (x, y, z) => { const s = map[((z >> 4) * by + (y >> 4)) * bx + (x >> 4)]; return s === undefined || s < 0 || x >> 4 >= bx || y >> 4 >= by || z >> 4 >= bz ? -1 : s * 4096 + ((z & 15) << 8 | (y & 15) << 4 | x & 15); };
+    let vc = 0, vcap = 1 << 20, VV = new Float32Array(vcap * 3); const DX = [1, 16, 256], pt = [0, 0, 0];
+    for (let s = 0; s < nb; s++) { const gx = pos[s * 3] * 16, gy = pos[s * 3 + 1] * 16, gz = pos[s * 3 + 2] * 16; for (let l = 0, i = s * 4096; l < 4096; l++, i++) { const a = B[i]; let m = 0; const lc = [l & 15, l >> 4 & 15, l >> 8], b0 = vc;
+      for (let k = 0; k < 3; k++) { const j = lc[k] < 15 ? i + DX[k] : at(gx + lc[0] + (k === 0), gy + lc[1] + (k === 1), gz + lc[2] + (k === 2)); if (j < 0) continue; const b = B[j]; if (a < 0 === b < 0) continue; m |= 1 << k; if (vc === vcap) { const o = new Float32Array((vcap *= 2) * 3); o.set(VV); VV = o; } pt[0] = gx + lc[0]; pt[1] = gy + lc[1]; pt[2] = gz + lc[2]; pt[k] += clamp(a / (a - b), .02, .98); for (let q = 0; q < 3; q++) VV[vc * 3 + q] = lo[q] + pt[q] * h; vc++; }
+      J[i] = b0 << 3 | m; } }
+    const POP = [0, 1, 1, 2, 1, 2, 2, 3]; let fc = 0, FF = new Int32Array(vc * 6 + 3000); const cr = new Int32Array(8), ev = new Int32Array(12);
+    for (let s = 0; s < nb; s++) { const gx = pos[s * 3] * 16, gy = pos[s * 3 + 1] * 16, gz = pos[s * 3 + 2] * 16; for (let l = 0, i = s * 4096; l < 4096; l++, i++) { const x = l & 15, y = l >> 4 & 15, z = l >> 8, inn = x < 15 && y < 15 && z < 15; let m = 0, ok = true;
+      for (let k = 0; k < 8; k++) { const j = inn ? i + (k & 1) + ((k & 2) << 3) + ((k & 4) << 6) : at(gx + x + (k & 1), gy + y + (k >> 1 & 1), gz + z + (k >> 2)); if (j < 0) { ok = false; break; } cr[k] = j; if (B[j] < 0) m |= 1 << k; }
+      if (!ok || m === 0 || m === 255) continue; const t = TABLE[m]; if (fc + t.length > FF.length) { const o = new Int32Array(FF.length * 2); o.set(FF); FF = o; }
+      for (let q = 0; q < t.length; q++) { const e = EDGE[t[q]], v = J[cr[e[0] | e[1] << 1 | e[2] << 2]]; FF[fc++] = (v >> 3) + POP[v & 7 & (1 << e[3]) - 1]; } } }
+    B = J = null;
+    // --- fuera motas sueltas ---
+    const pa = new Int32Array(vc).map((_, i) => i), find = i => { while (pa[i] !== i) i = pa[i] = pa[pa[i]]; return i; }; for (let i = 0; i < fc; i += 3) { const a = find(FF[i]), b = find(FF[i + 1]); if (a !== b) pa[a] = b; const d = find(FF[i + 2]), g = find(FF[i]); if (d !== g) pa[d] = g; }
+    const size = new Int32Array(vc); for (let i = 0; i < fc; i += 3) size[find(FF[i])]++; const lim = min(4 * W * W / (h * h), fc / 30), ren = new Int32Array(vc).fill(-1); let nv = 0, nt = 0;
+    for (let i = 0; i < fc; i += 3) { if (size[find(FF[i])] < lim) continue; for (let k = 0; k < 3; k++) { const v = FF[i + k]; if (ren[v] < 0) ren[v] = nv++; FF[nt++] = ren[v]; } }
+    const OV = new Float32Array(nv * 3); for (let v = 0; v < vc; v++) if (ren[v] >= 0) OV.set(VV.subarray(v * 3, v * 3 + 3), ren[v] * 3);
+    return { V: OV, F: FF.slice(0, nt), closed };
+  }
+
+  // normales y sombra de los valles, solo para la vista previa
+  function dress(V, F) {
+    const n = V.length / 3, N = new Float32Array(n * 3), C = new Float32Array(n * 3), K = new Float32Array(n), out = new Int8Array(n * 4); let L = 0;
+    for (let i = 0; i < F.length; i += 3) { const a = F[i] * 3, b = F[i + 1] * 3, c = F[i + 2] * 3, ux = V[b] - V[a], uy = V[b + 1] - V[a + 1], uz = V[b + 2] - V[a + 2], vx = V[c] - V[a], vy = V[c + 1] - V[a + 1], vz = V[c + 2] - V[a + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; L += hypot(ux, uy, uz); for (const p of [a, b, c]) { N[p] += x; N[p + 1] += y; N[p + 2] += z; } for (let k = 0; k < 3; k++) { C[a + k] += V[b + k] + V[c + k]; C[b + k] += V[a + k] + V[c + k]; C[c + k] += V[a + k] + V[b + k]; } K[F[i]] += 2; K[F[i + 1]] += 2; K[F[i + 2]] += 2; }
+    L /= F.length / 3; for (let i = 0; i < n; i++) { const p = i * 3, l = hypot(N[p], N[p + 1], N[p + 2]) || 1; let d = 0; for (let k = 0; k < 3; k++) { N[p + k] /= l; d += (C[p + k] / (K[i] || 1) - V[p + k]) * N[p + k]; } K[i] = d / L; }
+    const T = new Float32Array(n), M = new Float32Array(n); for (let r = 0; r < 3; r++) { T.fill(0); M.fill(0); for (let i = 0; i < F.length; i += 3) { const a = F[i], b = F[i + 1], c = F[i + 2], s = K[a] + K[b] + K[c]; T[a] += s; T[b] += s; T[c] += s; M[a] += 3; M[b] += 3; M[c] += 3; } for (let i = 0; i < n; i++) K[i] = T[i] / (M[i] || 1); }
+    for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) out[i * 4 + k] = round(N[i * 3 + k] * 127); out[i * 4 + 3] = clamp(round(K[i] * 700), -127, 127); } return out;
+  }
+
+  // ---------- Escritura ----------
+  function xmlMesh(V, F, digits) {
+    const chunks = [], E = 10 ** digits; let b = new Uint8Array(1 << 22), p = 0; const enc = new TextEncoder(), room = () => { if (p > b.length - 256) { chunks.push(b.subarray(0, p)); b = new Uint8Array(1 << 22); p = 0; } }, put = s => { b.set(s, p); p += s.length; }, str = ['<vertices>\n', '<vertex x="', '" y="', '" z="', '"/>\n', '</vertices>\n<triangles>\n', '<triangle v1="', '" v2="', '" v3="', '</triangles>'].map(s => enc.encode(s)), t = new Uint8Array(24);
+    const int = n => { let k = 0; do { t[k++] = 48 + n % 10; n = floor(n / 10); } while (n); while (k) b[p++] = t[--k]; }, num = v => { let n = round(abs(v) * E); if (v < 0 && n) b[p++] = 45; int(floor(n / E)); n %= E; if (n) { b[p++] = 46; for (let q = E / 10; n; q /= 10) { const d = floor(n / q); b[p++] = 48 + d; n -= d * q; } } };
+    put(str[0]); for (let i = 0; i < V.length; i += 3) { room(); put(str[1]); num(V[i]); put(str[2]); num(V[i + 1]); put(str[3]); num(V[i + 2]); put(str[4]); }
+    room(); put(str[5]); for (let i = 0; i < F.length; i += 3) { room(); put(str[6]); int(F[i]); put(str[7]); int(F[i + 1]); put(str[8]); int(F[i + 2]); put(str[4]); } room(); put(str[9]); chunks.push(b.subarray(0, p)); return chunks;
+  }
+  const NEW = { '[Content_Types].xml': '<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>', '_rels/.rels': '<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>' };
+  async function write3mf(src, out, thumb) {
+    const enc = new TextEncoder(), files = new Map();
+    if (src.kind !== '3mf') {
+      for (const k in NEW) files.set(k, await deflate([enc.encode(NEW[k])]));
+      files.set('3D/3dmodel.model', await deflate([enc.encode('<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="es" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n<resources><object id="1" type="model"><mesh>\n'), ...xmlMesh(out[0].V, out[0].F, 4), enc.encode('\n</mesh></object></resources>\n<build><item objectid="1"/></build>\n</model>')])); return writeZip(files);
+    }
+    const plates = [...src.zip.keys()].filter(k => /^Metadata\/plate_\d+\.png$/.test(k));
+    for (const [name, f] of src.zip) {
+      const mine = src.meshes.map((m, i) => [m, out[i]]).filter(([m]) => m.file === name).sort((a, b) => a[0].a - b[0].a);
+      if (!mine.length) { files.set(name, thumb && plates.length === 1 && name === plates[0] ? { method: 0, crc: (crc(-1, thumb) ^ -1) >>> 0, size: thumb.length, csize: thumb.length, raw: thumb } : f); continue; }
+      const t = src.files[name].text, parts = []; let p = 0;
+      for (const [m, o] of mine) { const { m: iv, det } = invert(m.m); let F = o.F; if (det < 0) { F = Int32Array.from(F); for (let i = 0; i < F.length; i += 3) { const q = F[i]; F[i] = F[i + 1]; F[i + 1] = q; } } parts.push(enc.encode(t.slice(p, m.a)), ...xmlMesh(apply(iv, o.V), F, clamp(4 + ceil(Math.log10(Math.cbrt(abs(det)) || 1)), 3, 8))); p = m.b; }
+      parts.push(enc.encode(t.slice(p))); files.set(name, await deflate(parts));
+    }
+    return writeZip(files);
+  }
+  function writeStl(out) {
+    const n = out.reduce((s, o) => s + o.F.length / 3, 0), d = new DataView(new ArrayBuffer(84 + n * 50)); d.setUint32(80, n, true); let p = 84;
+    for (const { V, F } of out) for (let i = 0; i < F.length; i += 3) { const a = F[i] * 3, b = F[i + 1] * 3, c = F[i + 2] * 3, ux = V[b] - V[a], uy = V[b + 1] - V[a + 1], uz = V[b + 2] - V[a + 2], vx = V[c] - V[a], vy = V[c + 1] - V[a + 1], vz = V[c + 2] - V[a + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = hypot(x, y, z) || 1; for (const v of [x / l, y / l, z / l, V[a], V[a + 1], V[a + 2], V[b], V[b + 1], V[b + 2], V[c], V[c + 1], V[c + 2]]) { d.setFloat32(p, v, true); p += 4; } p += 2; }
+    return new Blob([d]);
+  }
+
+  // Modelo de ejemplo: un osito hecho con esferas fundidas
+  function bear() {
+    const s = [[0, 0, 15, 15, 13, 14], [0, -1, 39, 14, 13, 12.5], [-10.5, 0, 50, 5, 3.6, 5], [10.5, 0, 50, 5, 3.6, 5], [0, -12.5, 35.5, 6, 4.5, 4.6], [-15, -4, 21, 4.6, 5, 9], [15, -4, 21, 4.6, 5, 9], [-8.5, -10, 5, 5.6, 9, 5.6], [8.5, -10, 5, 5.6, 9, 5.6]], h = .8, n = [56, 56, 76], lo = [-22, -24, -3], val = new Float32Array(n[0] * n[1] * n[2]), V = [], F = [], id = new Map();
+    const I = (x, y, z) => (z * n[1] + y) * n[0] + x;
+    for (let z = 0; z < n[2]; z++) for (let y = 0; y < n[1]; y++) for (let x = 0; x < n[0]; x++) { const p = [lo[0] + x * h, lo[1] + y * h, lo[2] + z * h]; let e = 0; for (const b of s) { const q = hypot((p[0] - b[0]) / b[3], (p[1] - b[1]) / b[4], (p[2] - b[2]) / b[5]); e += Math.exp(-7 * (q - 1)); } val[I(x, y, z)] = max(-Math.log(e + 1e-30), .13 - p[2] * .2); }
+    for (let z = 0; z < n[2] - 1; z++) for (let y = 0; y < n[1] - 1; y++) for (let x = 0; x < n[0] - 1; x++) { let m = 0; for (let k = 0; k < 8; k++) if (val[I(x + (k & 1), y + (k >> 1 & 1), z + (k >> 2))] < 0) m |= 1 << k; for (const t of TABLE[m]) { const [a, b, c, ax] = EDGE[t], q = [x + a, y + b, z + c], key = I(...q) * 3 + ax; if (!id.has(key)) { const r = q.slice(); r[ax]++; const u = val[I(...q)], v = val[I(...r)]; q[ax] += clamp(u / (u - v), .02, .98); id.set(key, V.length / 3); V.push(...q.map((c, k) => lo[k] + c * h)); } F.push(id.get(key)); } }
+    return { kind: 'stl', meshes: [{ m: ID, V: Float32Array.from(V), F: Int32Array.from(F) }], warn: [] };
+  }
+
+  // ---------- Mensajes ----------
+  let src = null, out = null;
+  const api = {
+    async load({ name, buf }) {
+      out = null; src = null; const s = !buf ? bear() : new Uint8Array(buf, 0, 2)[0] === 80 && new Uint8Array(buf, 0, 2)[1] === 75 ? await read3mf(buf) : /\.stl$/i.test(name) ? readStl(buf) : fail('Solo se admiten archivos 3MF y STL.');
+      let area = 0, open = 0, tris = 0; const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+      for (const m of s.meshes) { Object.assign(m, weld(m.V, m.F)); const q = measure(m.V, m.F); area += q.area; tris += m.F.length / 3; open += openEdges(m.F, m.V.length / 3); for (let k = 0; k < 3; k++) { lo[k] = min(lo[k], q.lo[k]); hi[k] = max(hi[k], q.hi[k]); } }
+      if (open) s.warn.push('La malla tiene ' + open + ' aristas abiertas. Se cerrará al tejer, pero revisa el resultado.');
+      src = s; return { lo, hi, area, tris, warn: s.warn, parts: s.meshes.map(m => ({ V: m.V, F: m.F })) };
+    },
+    async knit({ params, mask }) {
+      const t = Date.now(), r = [], est = estimate(src.meshes.reduce((s, m) => s + measure(m.V, m.F).area, 0), params.voxel); if (est > 7e6) fail('Saldrían unos ' + round(est / 1e6) + ' millones de triángulos, demasiados para un laminador. Usa puntos más grandes o menos detalle.');
+      const base = progress; for (let i = 0; i < src.meshes.length; i++) { const m = src.meshes[i]; progress = (s, f) => base(s + (src.meshes.length > 1 ? ' · pieza ' + (i + 1) + ' de ' + src.meshes.length : ''), f); r.push(knit(m.V, m.F, params, mask)); } progress = base;
+      out = r; let tris = 0, open = 0; for (const o of r) { tris += o.F.length / 3; open += openEdges(o.F, o.V.length / 3); } if (!tris) { out = null; fail('El resultado ha salido vacío. Prueba con puntos más pequeños.'); }
+      return { tris, open, secs: (Date.now() - t) / 1000, parts: r.map(o => ({ V: o.V, F: o.F, N: dress(o.V, o.F) })) };
+    },
+    async save({ kind, thumb }) { return { blob: kind === 'stl' ? writeStl(out) : await write3mf(src, out, thumb) }; }
+  };
+  self.onmessage = async ({ data: { id, op, ...a } }) => {
+    progress = (s, f) => self.postMessage({ id, step: s, frac: f });
+    try { self.postMessage({ id, ok: await api[op](a) }); }
+    catch (e) { self.postMessage({ id, err: e.user ? e.message : e instanceof RangeError ? 'No hay memoria suficiente para este ajuste. Prueba con «Borrador» o con puntos más grandes.' : 'Ha fallado el proceso: ' + e.message }); }
+  };
+}
+
+</script>
+<script>
+{
+const $ = i => document.getElementById(i), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const num = (x, d = 0) => x.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+// ---------- Worker ----------
+let worker, calls = new Map(), seq = 0;
+const boot = () => {
+  worker = new Worker(URL.createObjectURL(new Blob([`(${engine})()`], { type: 'text/javascript' })));
+  worker.onmessage = ({ data: d }) => { const c = calls.get(d.id); if (!c) return; if (d.step) return c.step && c.step(d); calls.delete(d.id); d.err ? c.no(new Error(d.err)) : c.ok(d.ok); };
+  worker.onerror = e => { e.preventDefault(); const l = [...calls.values()]; calls.clear(); l.forEach(c => c.no(new Error('El proceso se ha detenido, probablemente por falta de memoria. Prueba con «Borrador».'))); reload(); };
+};
+const call = (op, args, step) => new Promise((ok, no) => { const id = ++seq; calls.set(id, { ok, no, step }); worker.postMessage({ id, op, ...args }); });
+const reload = () => { worker.terminate(); boot(); if (model) model.again = true; };
+
+// ---------- Visor WebGL2 ----------
+const cv = $('gl'), gl = cv.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true });
+const COLORS = [['Rojo', '#d3263c', '#f7e7cf'], ['Crudo', '#f3e4cb', '#5a3a2c'], ['Mostaza', '#e8a417', '#fff6e2'], ['Azul', '#2d62c4', '#f4e9d8'], ['Gris', '#9b9aa3', '#2c2b33'], ['Berenjena', '#6a2a5b', '#f2c14b']];
+let color = 0, model = null, result = null, shown = 0, tool = 0, mask = null, history = [], cam = { az: .5, el: .22, d: 1, t: [0, 0, 0] }, tex, wantDraw = false;
+const rgb = h => [1, 3, 5].map(i => (parseInt(h.slice(i, i + 2), 16) / 255) ** 2.2);
+let prog, U = {}, pick, PU = {}, floorP, FU = {};
+if (gl) {
+  const make = (v, f, names) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(t); gl.shaderSource(o, '#version 300 es\nprecision highp float;precision highp sampler3D;' + s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); } gl.bindAttribLocation(p, 0, 'p'); gl.bindAttribLocation(p, 1, 'n'); gl.linkProgram(p); const u = {}; names.split(' ').forEach(k => u[k] = gl.getUniformLocation(p, k)); return [p, u]; };
+  const VS = 'in vec3 p;in vec4 n;uniform mat4 m;out vec3 P;out vec4 N;void main(){P=p;N=n;gl_Position=m*vec4(p,1.);}';
+  [prog, U] = make(VS, `in vec3 P;in vec4 N;out vec4 o;uniform vec3 eye,wool,plain,mlo,msz,R,Up;uniform float flat_,line,span;uniform sampler3D mk;
+  void main(){vec3 V=normalize(eye-P),n=flat_>.5?normalize(cross(dFdx(P),dFdy(P))):normalize(N.xyz);if(dot(n,V)<0.)n=-n;
+  float s=smoothstep(.35,.65,texture(mk,(P-mlo)/msz).r),v=flat_>.5?0.:clamp(N.w*2.2,-1.,1.);
+  vec3 L=normalize(V*.45+Up*.8-R*.6),c=mix(wool,plain,s);float k=max(0.,dot(n,L)),h=.5+.5*n.z,r=pow(1.-max(0.,dot(n,V)),3.);
+  float ao=1.-.62*max(v,0.)+.16*max(-v,0.);c*=(.24+.26*h+.78*k)*ao;c+=mix(wool,vec3(1.),.35)*r*.16*(1.-s)*ao+s*.22*pow(max(0.,dot(reflect(-L,n),V)),24.);
+  if(line>-1e8&&abs(P.z-line)<span)c=vec3(1.,.95,.4);o=vec4(pow(c,vec3(1./2.2)),1.);}`, 'm eye wool plain mlo msz R Up flat_ line span mk');
+  [pick, PU] = make(VS, 'in vec3 P;in vec4 N;out vec4 o;void main(){float z=gl_FragCoord.z;vec3 e=fract(z*vec3(1.,255.,65025.));e.xy-=e.yz/255.;o=vec4(e,1.);}', 'm');
+  [floorP, FU] = make('in vec3 p;uniform mat4 m;uniform vec4 b;out vec2 q;uniform float z;void main(){q=p.xy;gl_Position=m*vec4(b.xy+p.xy*b.zw,z,1.);}', 'in vec2 q;out vec4 o;void main(){float a=smoothstep(1.,.35,length(q))*.3;o=vec4(vec3(.12,.02,.07)*a,a);}', 'm b z');
+  tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_3D, tex); for (const k of ['WRAP_S', 'WRAP_T', 'WRAP_R']) gl.texParameteri(gl.TEXTURE_3D, gl['TEXTURE_' + k], gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+}
+const quad = gl && (() => { const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null); return v; })();
+const upload = parts => !gl ? [] : parts.map(({ V, F, N }) => { const vao = gl.createVertexArray(), bufs = []; gl.bindVertexArray(vao); const put = (t, d) => { const b = gl.createBuffer(); bufs.push(b); gl.bindBuffer(t, b); gl.bufferData(t, d, gl.STATIC_DRAW); }; put(gl.ARRAY_BUFFER, V); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); if (N) { put(gl.ARRAY_BUFFER, N); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.BYTE, true, 0, 0); } put(gl.ELEMENT_ARRAY_BUFFER, F); gl.bindVertexArray(null); return { vao, bufs, n: F.length, flat: !N }; });
+const release = l => l && l.forEach(o => { gl.deleteVertexArray(o.vao); o.bufs.forEach(b => gl.deleteBuffer(b)); });
+
+const FOV = Math.tan(15 * Math.PI / 180);
+function view(c, w, h) {
+  const ce = Math.cos(c.el), D = [Math.sin(c.az) * ce, -Math.cos(c.az) * ce, Math.sin(c.el)], R = [Math.cos(c.az), Math.sin(c.az), 0], Up = [D[1] * R[2] - D[2] * R[1], D[2] * R[0] - D[0] * R[2], D[0] * R[1] - D[1] * R[0]], eye = c.t.map((t, i) => t + D[i] * c.d);
+  const a = w / h, f = a < 1 ? FOV / a : FOV, n = c.d * .02, F = c.d * 6, sx = 1 / (f * a), sy = 1 / f, dot = v => -(v[0] * eye[0] + v[1] * eye[1] + v[2] * eye[2]), A = (F + n) / (n - F), B = 2 * F * n / (n - F), z = dot(D), m = [];
+  for (let i = 0; i < 3; i++) m.push(R[i] * sx, Up[i] * sy, D[i] * A, -D[i]); m.push(dot(R) * sx, dot(Up) * sy, z * A + B, -z);
+  return { m: new Float32Array(m), eye, D, R, Up, fx: f * a, fy: f, n, F };
+}
+function paintScene(v, w, h, line) {
+  gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); const list = shown && result ? result.gpu : model && model.gpu; if (!list) return;
+  gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(floorP); gl.uniformMatrix4fv(FU.m, false, v.m); const { lo, hi } = model; gl.uniform4f(FU.b, (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (hi[0] - lo[0]) * .72, (hi[1] - lo[1]) * .8); gl.uniform1f(FU.z, lo[2]); gl.bindVertexArray(quad); if (v.D[2] > 0) gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.BLEND);
+  gl.enable(gl.DEPTH_TEST); gl.useProgram(prog); gl.uniformMatrix4fv(U.m, false, v.m); gl.uniform3fv(U.eye, v.eye); gl.uniform3fv(U.R, v.R); gl.uniform3fv(U.Up, v.Up); gl.uniform3fv(U.wool, rgb(COLORS[color][1])); gl.uniform3fv(U.plain, rgb(COLORS[color][2])); gl.uniform3fv(U.mlo, mask.lo); gl.uniform3fv(U.msz, mask.dim.map(d => d * mask.cell)); gl.uniform1f(U.line, line); gl.uniform1f(U.span, (hi[2] - lo[2]) * .004); gl.bindTexture(gl.TEXTURE_3D, tex);
+  for (const o of list) { gl.uniform1f(U.flat_, o.flat ? 1 : 0); gl.bindVertexArray(o.vao); gl.drawElements(gl.TRIANGLES, o.n, gl.UNSIGNED_INT, 0); } gl.bindVertexArray(null);
+}
+function draw() {
+  wantDraw = false; if (!gl) return; const s = Math.min(devicePixelRatio || 1, 2), w = Math.round(cv.clientWidth * s), h = Math.round(cv.clientHeight * s); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const line = model && $('wrap').checked ? model.lo[2] + $('wrapH').value / 100 * (model.hi[2] - model.lo[2]) : -1e9; paintScene(view(cam, w, h), w, h, line);
+}
+const redraw = () => { if (!wantDraw) { wantDraw = true; requestAnimationFrame(draw); } };
+const sizer = new ResizeObserver(redraw); sizer.observe(cv);
+const fit = () => { if (!model) return; const { lo, hi } = model; cam = { az: .5, el: .22, d: Math.hypot(...hi.map((h, i) => h - lo[i])) / 2 / FOV * 1.16, t: lo.map((l, i) => (l + hi[i]) / 2 - (i === 2 ? (hi[2] - l) * .035 : 0)) }; redraw(); };
+function target(w, h) { const fb = gl.createFramebuffer(), c = gl.createRenderbuffer(), d = gl.createRenderbuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.bindRenderbuffer(gl.RENDERBUFFER, c); gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, c); gl.bindRenderbuffer(gl.RENDERBUFFER, d); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d); return () => { const px = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteRenderbuffer(c); gl.deleteRenderbuffer(d); return px; }; }
+async function thumbnail() {
+  if (!gl) return null; const n = 512, end = target(n, n), { lo, hi } = model, was = shown; shown = 1;
+  paintScene(view({ az: .5, el: .4, d: Math.hypot(...hi.map((h, i) => h - lo[i])) / 2 / FOV * 1.05, t: lo.map((l, i) => (l + hi[i]) / 2) }, n, n), n, n, -1e9); shown = was; const px = end(), im = new ImageData(n, n); for (let y = 0; y < n; y++) im.data.set(px.subarray((n - 1 - y) * n * 4, (n - y) * n * 4), y * n * 4);
+  const c = document.createElement('canvas'); c.width = c.height = n; c.getContext('2d').putImageData(im, 0, 0); const b = await new Promise(r => c.toBlob(r, 'image/png')); return b && new Uint8Array(await b.arrayBuffer());
+}
+
+// ---------- Zonas lisas: una rejilla 3D que se pinta con esferas ----------
+function newMask() { const { lo, hi } = model, e = hi.map((h, i) => h - lo[i]), cell = Math.max(...e) / 220, dim = e.map(x => Math.ceil(x / cell) + 8); mask = { lo: lo.map(l => l - 4 * cell), cell, dim, data: new Uint8Array(dim[0] * dim[1] * dim[2]), used: false }; history = []; sendMask(true); $('undo').disabled = true; }
+function sendMask(all, z0 = 0, z1 = mask.dim[2] - 1) { if (!gl) return; const [x, y, z] = mask.dim; gl.bindTexture(gl.TEXTURE_3D, tex); if (all) gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, x, y, z, 0, gl.RED, gl.UNSIGNED_BYTE, mask.data); else gl.texSubImage3D(gl.TEXTURE_3D, 0, 0, 0, z0, x, y, z1 - z0 + 1, gl.RED, gl.UNSIGNED_BYTE, mask.data.subarray(z0 * x * y, (z1 + 1) * x * y)); }
+function stamp(p, r, erase) {
+  const { lo, cell, dim, data } = mask, q = p.map((v, i) => (v - lo[i]) / cell - .5), k = r / cell, a = q.map(v => Math.max(0, Math.floor(v - k - 1))), b = q.map((v, i) => Math.min(dim[i] - 1, Math.ceil(v + k + 1))); if (a[2] > b[2]) return; mask.used = true;
+  for (let z = a[2]; z <= b[2]; z++) for (let y = a[1]; y <= b[1]; y++) for (let x = a[0]; x <= b[0]; x++) { const v = clamp((k - Math.hypot(x - q[0], y - q[1], z - q[2])) * 255 + 128, 0, 255), i = (z * dim[1] + y) * dim[0] + x; data[i] = erase ? Math.min(data[i], 255 - v) : Math.max(data[i], v); } sendMask(false, a[2], b[2]);
+}
+let stroke = null;
+const radius = () => { const { lo, hi } = model; return Math.max(...hi.map((h, i) => h - lo[i])) * ($('size').value / 100) ** 1.5 * .16 + mask.cell; };
+function startStroke() {
+  const w = cv.clientWidth, h = cv.clientHeight, v = view(cam, w, h), end = target(w, h); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.useProgram(pick); gl.uniformMatrix4fv(PU.m, false, v.m); for (const o of shown && result ? result.gpu : model.gpu) { gl.bindVertexArray(o.vao); gl.drawElements(gl.TRIANGLES, o.n, gl.UNSIGNED_INT, 0); } gl.bindVertexArray(null);
+  stroke = { w, h, v, px: end(), last: null }; history.push(mask.data.slice()); if (history.length > 12) history.shift(); $('undo').disabled = false;
+}
+function hit(x, y) { const { w, h, v, px } = stroke; x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= w || y >= h) return null; const i = ((h - 1 - y) * w + x) * 4; if (!px[i + 3]) return null; const z = (px[i] / 255 + px[i + 1] / 255 / 255 + px[i + 2] / 255 / 65025) * 2 - 1, d = 2 * v.n * v.F / (v.F + v.n - z * (v.F - v.n)), a = ((x + .5) / w * 2 - 1) * v.fx * d, b = (1 - (y + .5) / h * 2) * v.fy * d; return v.eye.map((e, k) => e - v.D[k] * d + v.R[k] * a + v.Up[k] * b); }
+function dab(x, y) {
+  const l = stroke.last, n = l ? Math.max(1, Math.ceil(Math.hypot(x - l[0], y - l[1]) / 5)) : 1, r = radius(); for (let i = 1; i <= n; i++) { const p = hit(l ? l[0] + (x - l[0]) * i / n : x, l ? l[1] + (y - l[1]) * i / n : y); if (!p) continue; stamp(p, r, tool === 2); if ($('mirror').checked) stamp([model.lo[0] + model.hi[0] - p[0], p[1], p[2]], r, tool === 2); }
+  stroke.last = [x, y]; stale(); redraw();
+}
+
+// ---------- Ratón, dedos y teclado ----------
+const ptr = new Map(); let pinch = null;
+const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+const pan = (dx, dy) => { const v = view(cam, cv.clientWidth, cv.clientHeight), s = 2 * cam.d / cv.clientHeight * v.fy; cam.t = cam.t.map((t, i) => t - v.R[i] * dx * s + v.Up[i] * dy * s); };
+const zoom = k => { if (model) cam.d = clamp(cam.d * k, model.size * .12, model.size * 12); };
+cv.addEventListener('pointerdown', e => { if (!model) return; cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, at(e)); if (ptr.size === 2) { if (stroke) { stroke = null; undo(); } const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; } else if (ptr.size === 1 && tool && e.button === 0 && !busy && gl) { startStroke(); dab(...at(e)); } });
+cv.addEventListener('pointermove', e => {
+  const p = at(e), o = ptr.get(e.pointerId); cursor(p); if (!o) return; ptr.set(e.pointerId, p);
+  if (pinch && ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; zoom(pinch.d / (d || 1)); pan(c[0] - pinch.c[0], c[1] - pinch.c[1]); pinch = { d, c }; }
+  else if (stroke) return dab(...p);
+  else if (e.buttons & 6 || e.shiftKey) pan(p[0] - o[0], p[1] - o[1]);
+  else { cam.az -= (p[0] - o[0]) * .008; cam.el = clamp(cam.el + (p[1] - o[1]) * .008, -1.5, 1.5); } redraw();
+});
+for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => { ptr.delete(e.pointerId); if (ptr.size < 2) pinch = null; stroke = null; });
+cv.addEventListener('pointerleave', () => $('cur').style.display = 'none');
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(clamp(e.deltaY, -120, 120) * .0016)); cursor(at(e)); redraw(); }, { passive: false });
+cv.addEventListener('keydown', e => { const k = { ArrowLeft: [-.12, 0], ArrowRight: [.12, 0], ArrowUp: [0, .1], ArrowDown: [0, -.1] }[e.key]; if (k) { e.preventDefault(); cam.az += k[0]; cam.el = clamp(cam.el + k[1], -1.5, 1.5); } else if (e.key === '+') zoom(.88); else if (e.key === '-') zoom(1.13); else return; redraw(); });
+function cursor(p) { const c = $('cur'); if (!tool || !model) { c.style.display = 'none'; return; } const s = radius() / (cam.d * view(cam, cv.clientWidth, cv.clientHeight).fy) * cv.clientHeight; Object.assign(c.style, { display: 'block', left: p[0] + 'px', top: p[1] + 'px', width: s + 'px', height: s + 'px' }); }
+function undo() { const h = history.pop(); if (!h) return; mask.data = h; sendMask(true); $('undo').disabled = !history.length; stale(); redraw(); }
+
+// ---------- Estado ----------
+let busy = false, dirty = false, linked = true;
+const say = (t, err) => { $('msg').textContent = t; $('msg').className = err ? 'err' : ''; $('msg').hidden = !t; };
+const setBusy = b => { busy = b; document.body.classList.toggle('busy', b); $('file').disabled = b; };
+const show = i => { shown = i && result ? 1 : 0; $('s0').setAttribute('aria-pressed', !shown); $('s1').setAttribute('aria-pressed', !!shown); redraw(); };
+const setTool = i => { tool = i; for (let k = 0; k < 3; k++) $('t' + k).setAttribute('aria-pressed', k === i); $('brush').hidden = !i; cv.classList.toggle('paint', !!i); $('cur').style.display = 'none'; };
+const q = () => +document.querySelector('[name=q]:checked').value;
+const params = () => ({ stitch: +$('stitch').value, relief: +$('relief').value, voxel: $('stitch').value / q(), angle: +$('angle').value, seams: $('seams').checked, flat: $('flat').checked, wrap: $('wrap').checked ? $('wrapH').value / 100 : null });
+function labels() {
+  $('stitchO').textContent = num(+$('stitch').value, 1) + ' mm'; $('reliefO').textContent = num(+$('relief').value, 2) + ' mm'; $('wrapO').textContent = $('wrapH').value + ' %'; $('wrapF').hidden = !$('wrap').checked;
+  if (model) { const t = 3.3 * model.area / params().voxel ** 2, big = t > 7e6; $('est').textContent = `Unos ${num(t / 1e6, 1)} millones de triángulos y ${num(Math.max(1, t * 10 / 1e6))} MB en 3MF.` + (big ? ' Es demasiado: agranda el punto o baja el detalle.' : t > 3e6 ? ' Al laminador le costará abrirlo.' : ''); $('knit').disabled = big; }
+}
+function stale() { if (result && !dirty) { dirty = true; $('knit').textContent = 'Volver a tejer'; say('Has cambiado los ajustes. La descarga sigue siendo la del último tejido.'); } }
+for (const id of ['stitch', 'relief', 'angle', 'seams', 'flat', 'wrap', 'wrapH', 'q9', 'q13', 'q17']) $(id).addEventListener('input', () => { if (id === 'relief') linked = false; if (id === 'stitch' && linked) $('relief').value = $('stitch').value * .34; if (id === 'wrapH' || id === 'wrap') show(shown); labels(); stale(); });
+
+async function open(file) {
+  if (busy) return; setBusy(true); $('step').textContent = 'Leyendo el modelo'; $('prog').removeAttribute('value'); say('');
+  try {
+    const buf = file && await file.arrayBuffer(), m = await call('load', { name: file ? file.name : 'osito', buf }); if (model) release(model.gpu); if (result) release(result.gpu); result = null; dirty = false; $('save').hidden = true; $('s1').disabled = true; $('knit').textContent = 'Tejer';
+    const e = m.hi.map((h, i) => h - m.lo[i]); model = { ...m, file, name: file ? file.name.replace(/\.(3mf|stl)$/i, '') : 'osito', size: Math.max(...e), gpu: upload(m.parts) }; model.parts = null; newMask(); if (!file) { for (const p of [[-5.4, -11.6, 42.5, 1.9], [5.4, -11.6, 42.5, 1.9], [0, -17.2, 38.2, 2.3]]) stamp(p.slice(0, 3), p[3]); }
+    const s = clamp(Math.max(Math.max(...e) / 41, Math.sqrt(3.3 * m.area * 169 / 2.6e6), file ? 1.6 : 2.4), 1.2, 10); $('stitch').value = s; linked = true; $('relief').value = $('stitch').value * .34; labels(); setTool(0); show(0); fit();
+    const inf = $('info'); inf.textContent = ''; const b = document.createElement('b'); b.textContent = file ? file.name : 'Osito de ejemplo'; inf.append(b, document.createElement('br'), `${e.map(x => num(x, 0)).join(' × ')} mm, ${num(m.tris)} triángulos`); say(m.warn.join(' ')); return true;
+  } catch (err) { say(err.message, true); if (!model) $('info').textContent = 'Ningún modelo abierto.'; else if (file) model.again = true; } finally { setBusy(false); }
+}
+let run = 0;
+async function knit() {
+  if (busy || !model) return; const me = ++run; setBusy(true); say(''); $('step').textContent = 'Preparando'; $('prog').removeAttribute('value');
+  try {
+    if (model.again) { const buf = model.file && await model.file.arrayBuffer(); await call('load', { name: model.file ? model.file.name : 'osito', buf }); model.again = false; }
+    const r = await call('knit', { params: params(), mask: mask.used ? { lo: mask.lo, cell: mask.cell, dim: mask.dim, data: mask.data } : null }, d => { if (me === run) { $('step').textContent = d.step; if (d.frac === undefined) $('prog').removeAttribute('value'); else $('prog').value = d.frac; } });
+    if (me !== run) return; if (result) release(result.gpu); result = { tris: r.tris, gpu: upload(r.parts) }; dirty = false; $('s1').disabled = false; $('save').hidden = false; $('knit').textContent = 'Volver a tejer'; show(1);
+    say(`Listo en ${num(r.secs, 0)} s: ${num(r.tris / 1e6, 2)} millones de triángulos. ` + (r.open ? `Quedan ${num(r.open)} aristas abiertas; deja que el laminador las repare.` : 'La malla está cerrada.'));
+  } catch (e) { if (me === run) say(e.message, true); } finally { if (me === run) setBusy(false); }
+}
+function stop() { run++; calls.clear(); reload(); if (result) { release(result.gpu); result = null; $('save').hidden = true; $('s1').disabled = true; $('knit').textContent = 'Tejer'; dirty = false; } show(0); setBusy(false); say('Cancelado.'); }
+
+const claudeSave = (async () => { try { return self.claude && claude.use ? await claude.use('downloads') : null; } catch { return null; } })();
+async function save(kind) {
+  if (busy || !result) return; for (const b of ['d3', 'ds', 'knit']) $(b).disabled = true; say('Preparando el archivo…');
+  try {
+    const { blob } = await call('save', { kind, thumb: kind === 'stl' ? null : await thumbnail() }), filename = model.name + '-tejido.' + (kind === 'stl' ? 'stl' : '3mf'), dl = await Promise.race([claudeSave, new Promise(r => setTimeout(r, 4000, null))]);
+    if (dl) await dl.save({ filename, data: blob }); else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); }
+    say(`${filename}: ${num(blob.size / 1e6, 1)} MB.`);
+  } catch (e) { say('No se ha guardado el archivo. ' + (e.message || ''), true); } finally { for (const b of ['d3', 'ds']) $(b).disabled = false; $('knit').disabled = false; labels(); }
+}
+
+$('sw').innerHTML = COLORS.map((c, i) => `<button aria-label="${c[0]}" title="${c[0]}" aria-pressed="${!i}" style="background:linear-gradient(135deg,${c[1]} 62%,${c[2]} 62%)"></button>`).join('');
+[...$('sw').children].forEach((b, i, l) => b.onclick = () => { color = i; l.forEach((x, k) => x.setAttribute('aria-pressed', k === i)); redraw(); });
+$('s0').onclick = () => show(0); $('s1').onclick = () => show(1); for (let k = 0; k < 3; k++) $('t' + k).onclick = () => setTool(k);
+$('undo').onclick = () => { if (!busy) undo(); }; $('fit').onclick = fit; $('knit').onclick = knit; $('stop').onclick = stop; $('d3').onclick = () => save('3mf'); $('ds').onclick = () => save('stl');
+$('file').onchange = e => { const f = e.target.files[0]; if (f) open(f); e.target.value = ''; };
+for (const t of ['dragover', 'dragleave', 'drop']) addEventListener(t, e => { e.preventDefault(); $('view').classList.toggle('drop', t === 'dragover'); if (t === 'drop' && e.dataTransfer.files[0]) open(e.dataTransfer.files[0]); });
+if (!gl) say('Tu navegador no tiene WebGL 2, así que no verás la vista previa. Puedes tejer y descargar igualmente.', true);
+boot(); open(null).then(ok => ok && knit());
+}
+</script>
+</body>
+</html>
