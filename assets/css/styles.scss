@@ -132,7 +132,6 @@ $ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 :root {
   --bg: #0a0a0a;
   --bg-panel: #0f0f0f;
-  --bg-titlebar: #161616;
   --border: rgba(255, 255, 255, 0.12);
   --border-soft: rgba(255, 255, 255, 0.08);
   --text: #e6e6e6;
@@ -140,43 +139,35 @@ $ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
   --text-muted: #a3a3a3;
   --text-dim: #8a8a8a;
   --text-faint: #868686;
-  --win-dot: #3a3a3a;
   --accent: #{$accent};
-  // Canal RGB del acento + opacidades para el aurora/spotlight del hero
-  // (EXP 1 y 2): se separan por tema porque el mismo dorado con la misma
-  // opacidad se ve bien sobre el fondo casi negro pero casi desaparece
-  // sobre el fondo claro.
+  // Puntos apagados de la línea de experiencia y aura de los encendidos
+  --dot-off: #3a3a3a;
   --glow-rgb: 229, 192, 123;
-  --aurora-alpha: 0.22;
-  --spotlight-alpha: 0.12;
+  --lana: #ece5d8;
+  --lana-2: #cfc5b3;
+  --dots: rgba(255, 255, 255, 0.085);
 }
 
 html[data-bs-theme="light"] {
   --bg: #f6f5f2;
   --bg-panel: #ffffff;
-  --bg-titlebar: #ece9e2;
   --border: rgba(10, 10, 10, 0.14);
   --border-soft: rgba(10, 10, 10, 0.08);
-  // Más oscuro que el #262420 original: con el aura del ratón
-  // (EXP 2, body::before) mezclando --glow-rgb sobre el fondo, el
-  // contraste efectivo bajo el spotlight caía más de lo deseable.
   --text: #100e0c;
   --text-strong: #0a0a0a;
   --text-muted: #000000;
   --text-dim: #6b6862;
   --text-faint: #67635a;
-  --win-dot: #cfcbc0;
   // El dorado original (#e5c07b) no da suficiente contraste sobre fondos
   // claros (~1.7:1); esta versión más oscura del mismo tono sí cumple AA (~5.9:1).
   // $accent se mantiene igual y se sigue usando tal cual para fondos sólidos
   // (p.ej. hover de .boton), donde el texto oscuro que va encima ya contrasta bien.
   --accent: #8a5a10;
-  // Mismo dorado oscuro que --accent, pero con más opacidad que en oscuro:
-  // sobre un fondo casi blanco, un tono tan claro necesita más presencia
-  // para no perderse.
+  --dot-off: #cfcbc0;
   --glow-rgb: 138, 90, 16;
-  --aurora-alpha: 0.6;
-  --spotlight-alpha: 0.14;
+  --lana: #d8ccb6;
+  --lana-2: #bdae92;
+  --dots: rgba(10, 10, 10, 0.11);
 }
 
 // Evita que las imágenes con width/height fijos (atributos HTML para
@@ -192,8 +183,11 @@ html {
   scroll-behavior: smooth;
 }
 
+// Puntos de fondo en toda la web
 body {
   background-color: var(--bg);
+  background-image: radial-gradient(var(--dots) 1px, transparent 1px);
+  background-size: 26px 26px;
   color: var(--text);
 }
 
@@ -218,44 +212,18 @@ a:hover {
 h1,
 h2,
 h3,
-.section-title {
+h4 {
   font-family: "JetBrains Mono", ui-monospace, monospace;
   color: var(--text-strong);
 }
 
-// Título de cada sección: alineado a la izquierda siempre. A partir
-// de tablet se convierte además en una columna más estrecha que el
-// contenedor, centrada como bloque pero con el texto alineado a la
-// izquierda dentro — ni pegado al borde ni centrado del todo.
 .section-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   margin-bottom: 8px;
-
-  .num {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.8rem;
-    color: var(--text-faint);
-  }
 }
 
 .section-lede {
   color: var(--text-dim);
   font-size: 0.95rem;
-}
-
-@media (min-width: 768px) {
-  .section-eyebrow {
-    max-width: 1100px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  .section-lede {
-    max-width: 1100px;
-    margin: 0 auto;
-  }
 }
 
 code {
@@ -271,38 +239,14 @@ code {
 
 /*
 ----------------------
-   VENTANA DE CÓDIGO
+        PANEL
 ----------------------
 */
-.win {
+// Caja sencilla para el formulario y las páginas legales
+.panel {
   background: var(--bg-panel);
   border: 1px solid var(--border);
   border-radius: 4px;
-  overflow: hidden;
-}
-
-.win-bar {
-  height: 32px;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 0 12px;
-  background: var(--bg-titlebar);
-  border-bottom: 1px solid var(--border-soft);
-}
-
-.win-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--win-dot);
-}
-
-.win-name {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.72rem;
-  color: var(--text-faint);
-  margin-left: 6px;
 }
 
 /*
@@ -349,83 +293,28 @@ code {
   }
 }
 
-// Enlaces tipo comando ($ github / $ preview): se subrayan en hover
-// para que se lean como enlaces y no solo como texto de terminal
-// decorativo.
+// Enlaces de proyectos y servicios
 .cmd-link {
   font-family: "JetBrains Mono", monospace;
   font-size: 0.86rem;
+  font-weight: 600;
   color: var(--accent);
-  text-underline-offset: 3px;
-  transition: transform $transition, opacity $transition;
+  text-underline-offset: 4px;
 
   &:hover {
     text-decoration: underline;
-    transform: translateY(-2px);
-  }
-
-  &.disabled {
-    color: var(--text-faint);
-    opacity: 0.7;
-    pointer-events: none;
-    cursor: not-allowed;
-  }
-
-  // "Respiración" en el enlace de preview para que destaque frente a
-  // $ github: negrita + resplandor multicapa que pulsa. Se pausa en
-  // hover/focus para no pelear con el subrayado.
-  &--preview-glow {
-    font-weight: 700;
-    animation: cmd-link-glow-pulse 2.2s ease-in-out infinite;
-
-    &:hover,
-    &:focus-visible {
-      animation-play-state: paused;
-    }
   }
 }
 
-@keyframes cmd-link-glow-pulse {
-
-  0%,
-  100% {
-    opacity: 1;
-    text-shadow: 0 0 0 rgba($accent, 0);
-  }
-
-  50% {
-    opacity: 0.95;
-    text-shadow: 0 0 6px rgba($accent, 0.9), 0 0 16px rgba($accent, 0.5), 0 0 28px rgba($accent, 0.25);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cmd-link--preview-glow {
-    animation: none;
-  }
-}
-
-// Etiquetas de tecnología (badges): chip con fondo/borde del acento.
-// rgba(var(--glow-rgb), …) en vez de rgba($accent, …): $accent es el
-// dorado claro fijo de siempre, y en modo claro el fondo/borde le salían
-// casi invisibles sobre --bg (mismo motivo por el que --accent ya usa un
-// dorado oscuro ahí). --glow-rgb sí cambia por tema para este uso.
+// Etiquetas de tecnología: discretas, para que el dorado quede reservado
+// a lo que se puede pulsar.
 .tag {
-  display: inline-flex;
-  align-items: center;
   font-family: "JetBrains Mono", monospace;
   font-size: 0.76rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  color: var(--accent);
-  background: rgba(var(--glow-rgb), 0.12);
-  border: 1px solid rgba(var(--glow-rgb), 0.4);
-  padding: 4px 10px;
-  border-radius: 999px;
-
-  &.text-tag {
-    width: auto;
-  }
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  padding: 3px 9px;
+  border-radius: 4px;
 }
 
 /*
@@ -434,55 +323,44 @@ code {
 ----------------------
 */
 .hero-section {
+  position: relative;
   min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 100svh;
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 64px 16px 48px;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 26px 26px;
+  // El texto queda algo por encima del centro, sobre el horizonte
+  padding: 96px 0 34vh;
+  padding-bottom: 34svh;
+  background: linear-gradient(var(--bg) 82%, transparent);
 }
 
-@media (min-width: 768px) {
-  .hero-section {
-    padding: 96px 16px 72px;
+.hero-content {
+  position: relative;
+  text-align: center;
+
+  .hero-actions {
+    justify-content: center;
   }
 }
 
-html[data-bs-theme="light"] .hero-section {
-  background-image: radial-gradient(rgba(10, 10, 10, 0.05) 1px, transparent 1px);
-}
-
-.hero-window {
-  max-width: 760px;
-  margin: 0 auto;
-}
-
-.hero-body {
-  padding: 44px 32px 48px;
-  text-align: left;
-}
-
-@media (min-width: 768px) {
-  .hero-body {
-    padding: 56px 56px 64px;
-  }
-}
-
-.term-prompt {
-  font-family: "JetBrains Mono", monospace;
-  color: var(--text-faint);
-  font-size: 0.9rem;
-  margin-bottom: 10px;
+// Mar de puntos en 3D: assets/js/heroMar.js. Se funde con la cuadrícula
+// de puntos del resto de la página por abajo.
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 78%, transparent);
+  mask: linear-gradient(#000 78%, transparent);
 }
 
 .hero-name {
-  font-size: clamp(2.2rem, 8vw, 3.4rem);
+  font-size: clamp(2.1rem, 7.4vw, 6rem);
   font-weight: 700;
-  color: var(--text-strong);
-  margin: 0 0 26px;
-  letter-spacing: -0.01em;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  margin: 0 0 16px;
 }
 
 .hero-greeting {
@@ -519,10 +397,16 @@ html[data-bs-theme="light"] .hero-section {
 }
 
 .hero-role {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 1.05rem;
+  font-size: clamp(1rem, 3.4vw, 1.3rem);
+  font-weight: 400;
   color: var(--text-muted);
   margin: 0 0 40px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
 }
 
 /*
@@ -530,19 +414,14 @@ html[data-bs-theme="light"] .hero-section {
       SOBRE MÍ
 ----------------------
 */
-// El bloque foto+texto es un único objeto: se centra como tarjeta en
-// la página (ver .about-card). Dentro de esa tarjeta, la foto va
-// centrada en móvil (apilada, tipo avatar) y pegada al texto en
-// escritorio, donde ya no hace falta el margin:auto porque la
-// columna que la contiene (col-md-auto) se ajusta a su contenido.
-.about-card {
-  max-width: 820px;
+// Centrada en móvil y a la izquierda del texto en escritorio.
+.about-photo {
+  width: 220px;
   margin: 0 auto;
-}
-
-.about-photo-window {
-  width: 200px;
-  margin: 0 auto;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
 
   img {
     width: 100%;
@@ -553,7 +432,7 @@ html[data-bs-theme="light"] .hero-section {
 }
 
 @media (min-width: 768px) {
-  .about-photo-window {
+  .about-photo {
     margin: 0;
   }
 }
@@ -569,15 +448,19 @@ html[data-bs-theme="light"] .hero-section {
    TIMELINE (SOBRE MÍ)
 ----------------------
 */
-// Sin ventana de terminal ni tarjeta: solo la línea + punto y tipografía.
 // Ni la línea (.timeline-line-fill) ni los puntos (.timeline-dot.is-lit)
 // usan reveal ni transition para su progreso: ambos se leen directamente
-// del scroll en assets/js/timelineProgress.js, igual que scrollProgress.js,
-// para que suban y bajen exactamente con el gesto del usuario en vez de
-// dispararse una sola vez.
+// del scroll en assets/js/timelineProgress.js, para que suban y bajen
+// exactamente con el gesto del usuario.
 .timeline {
-  max-width: 720px;
-  margin: 56px auto 0;
+  max-width: 820px;
+  margin-top: 64px;
+}
+
+.timeline-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin: 0;
 }
 
 .timeline-track {
@@ -623,8 +506,7 @@ html[data-bs-theme="light"] .hero-section {
   }
 }
 
-// Apagado por defecto (gris sólido, el mismo --win-dot de los puntos de
-// la ventana de terminal) y se enciende con la clase .is-lit, que
+// Apagado por defecto (gris sólido, --dot-off) y se enciende con la clase .is-lit, que
 // assets/js/timelineProgress.js añade a cada punto en el instante en que
 // la línea scrubbed (.timeline-line-fill) llega a su posición — no con
 // el reveal de una sola vez de scrollReveal.js. Sin opacity: como el
@@ -637,8 +519,8 @@ html[data-bs-theme="light"] .hero-section {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--win-dot);
-  border: 2px solid var(--win-dot);
+  background: var(--dot-off);
+  border: 2px solid var(--dot-off);
   box-shadow: none;
   z-index: 2;
   transition: border-color 240ms ease, background-color 240ms ease, box-shadow 240ms ease;
@@ -737,12 +619,10 @@ html[data-bs-theme="light"] .hero-section {
     color: var(--text-muted);
 
     &::before {
-      content: ">";
+      content: "–";
       position: absolute;
       left: 0;
-      color: var(--accent);
-      font-family: "JetBrains Mono", monospace;
-      font-weight: 600;
+      color: var(--text-faint);
     }
 
     &:not(:last-child) {
@@ -759,14 +639,96 @@ html[data-bs-theme="light"] .hero-section {
 // Sustituye a las utilidades py-4/py-5 de Bootstrap en las secciones
 // principales para dar más aire entre bloques del contenido.
 .section-py {
-  padding-top: 72px;
-  padding-bottom: 72px;
+  padding-top: 56px;
+  padding-bottom: 56px;
 }
 
 @media (min-width: 768px) {
   .section-py {
-    padding-top: 120px;
-    padding-bottom: 120px;
+    padding-top: 88px;
+    padding-bottom: 88px;
+  }
+}
+
+/*
+----------------------
+       TARJETAS
+----------------------
+*/
+// Una sola tarjeta para toda la web: proyectos, IA, servicios y páginas de
+// proyecto. Cada sección solo añade lo que tiene de distinto.
+.tarjeta {
+  display: flex;
+  gap: 16px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-panel);
+  transition: border-color $transition;
+
+  &:hover,
+  &:focus-within {
+    border-color: var(--accent);
+
+    .icono-px {
+      transform: translateY(-3px);
+    }
+  }
+
+  @media (min-width: 576px) {
+    flex-direction: column;
+    padding: 20px;
+  }
+}
+
+// Rejilla de tarjetas con icono, título y una frase
+.tarjetas {
+  flex: 1;
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  h3,
+  h4 {
+    margin: 0 0 6px;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+
+  @media (min-width: 576px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+  }
+}
+
+.tarjetas-3 {
+  @media (min-width: 992px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.icono-px {
+  --accent-2: rgba(var(--glow-rgb), 0.55);
+  display: block;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  transition: transform $transition;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icono-px {
+    transition: none;
   }
 }
 
@@ -776,15 +738,13 @@ html[data-bs-theme="light"] .hero-section {
 ----------------------
 */
 .project-list {
-  border-top: 1px solid var(--border-soft);
+  display: grid;
+  gap: 10px;
 }
 
 .project-item {
-  display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: 30px 0;
-  border-bottom: 1px solid var(--border-soft);
 }
 
 // En móvil (card apilada, columna) más grande que el hueco fijo de
@@ -840,16 +800,45 @@ html[data-bs-theme="light"] .hero-section {
   }
 }
 
-.project-links {
-  display: flex;
-  gap: 18px;
+// "ver más..." es el único enlace de la tarjeta, y se puede pulsar en
+// cualquier punto de ella
+.project-item {
+  position: relative;
+
+  &:hover {
+    .project-title {
+      color: var(--accent);
+    }
+
+    .project-more {
+      text-decoration: underline;
+    }
+  }
+}
+
+.project-title {
+  transition: color 0.2s;
+}
+
+// Aquí la tarjeta es la que aparece al hacer scroll: sin repetir esa
+// transición, .reveal dejaría el borde sin fundido.
+.project-item.reveal {
+  transition: opacity 550ms $ease-out-strong var(--reveal-delay, 0ms),
+    transform 550ms $ease-out-strong var(--reveal-delay, 0ms),
+    border-color $transition;
+}
+
+.project-more::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
 @media (min-width: 768px) {
   .project-item {
     flex-direction: row;
-    align-items: flex-start;
-    gap: 32px;
+    align-items: center;
+    gap: 28px;
   }
 
   .project-image {
@@ -879,91 +868,27 @@ html[data-bs-theme="light"] .hero-section {
 .services-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 20px;
-
-  @media (min-width: 768px) {
-    gap: 24px;
-  }
+  gap: 10px;
 
   @media (min-width: 1200px) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-// El envoltorio es el que lleva la clase .reveal. Antes la llevaba la propia
-// tarjeta, y como .reveal se declara mucho más abajo con la misma
-// especificidad, su "transition: opacity, transform" machacaba la de
-// .service: el borde cambiaba de golpe, sin fundido, y la elevación del
-// hover se quedaba en manos de la aparición al hacer scroll (550ms y con el
-// retardo escalonado de cada tarjeta). Separándolos, cada uno anima lo suyo.
+// El envoltorio lleva .reveal y no la tarjeta: así la transición de aparecer
+// no pisa la del borde.
 .service-item {
   display: flex;
 }
 
 .service {
   flex: 1;
-  display: flex;
   flex-direction: column;
-  padding: 26px 24px 22px;
-  min-width: 0;
-  background: var(--bg-panel);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  transition: transform 200ms $ease-out-strong, border-color $transition;
+  gap: 0;
 
-  // El hover es solo el borde entero pasando a acento, igual que hacen las
-  // fichas de skills: es el gesto que la página ya usa para "esto responde".
-  // Un filete aparte encima del borde superior dejaba ese lado con 3px de
-  // grosor y los otros tres con 1px, además de dos movimientos distintos
-  // sobre la misma arista.
-  //
-  // :focus-within lo repite para quien llega con el tabulador al enlace.
-  &:focus-within {
-    border-color: var(--accent);
+  .icono-px {
+    margin-bottom: 16px;
   }
-
-  &:focus-within .service-cta {
-    animation: blink 1s infinite;
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .service:hover {
-    border-color: var(--accent);
-    transform: translateY(-3px);
-  }
-
-  // Arranca al final del movimiento, como consecuencia de que la tarjeta ya
-  // se ha encendido, no como otra cosa moviéndose a la vez.
-  .service:hover .service-cta {
-    animation: blink 1s infinite 120ms;
-  }
-}
-
-// Sin movimiento: se queda el cambio de color, se van la elevación y el
-// parpadeo del cursor.
-@media (prefers-reduced-motion: reduce) {
-  .service {
-    transition: border-color $transition;
-  }
-
-  .service:hover {
-    transform: none;
-  }
-
-  .service:hover .service-cta,
-  .service:focus-within .service-cta {
-    animation: none;
-    border-right-color: var(--accent);
-  }
-}
-
-.service-index {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--text-faint);
-  letter-spacing: 0.08em;
-  margin-bottom: 12px;
 }
 
 .service-title {
@@ -1008,14 +933,8 @@ html[data-bs-theme="light"] .hero-section {
   margin-top: auto;
 }
 
-// El enlace del pie ya está escrito como un prompt ("$ pedir_presupuesto"),
-// así que al activarse la tarjeta le sale el mismo cursor parpadeante que
-// lleva el hero. El borde derecho está siempre reservado en transparente
-// para que al aparecer no empuje el texto.
 .service-cta {
   align-self: flex-start;
-  border-right: 3px solid transparent;
-  padding-right: 2px;
 }
 
 // Rango de una sola columna con ancho de sobra: la tarjeta se pone en
@@ -1027,7 +946,6 @@ html[data-bs-theme="light"] .hero-section {
     flex-direction: row;
     align-items: flex-start;
     gap: 36px;
-    padding: 28px;
   }
 
   .service-head {
@@ -1041,90 +959,37 @@ html[data-bs-theme="light"] .hero-section {
 
 /*
 ----------------------
-   CERTIFICADOS (cinta infinita)
+      CERTIFICADOS
 ----------------------
 */
-// A diferencia del resto de "win" de la página, esta ocupa el máximo
-// del contenedor de la sección (mismo max-width que .section-eyebrow /
-// .section-lede) en vez de una anchura de tarjeta propia, así caben
-// tantas tarjetas como quepan de forma natural en vez de un número fijo.
-.certs-window {
-  margin: 0 auto;
-}
-
-@media (min-width: 768px) {
-  .certs-window {
-    max-width: 1100px;
-  }
-}
-
-// Cinta con scroll real por debajo (overflow-x), pero: 1) la barra se
-// oculta (es un efecto de "cinta", no una lista para hojear a mano),
-// 2) assets/js/certsMarquee.js clona el contenido una vez y hace avanzar
-// scrollLeft solo con un rAF muy lento, dando la vuelta sin cortes
-// cuando llega a la mitad — así se ve como un bucle infinito aunque por
-// debajo siga siendo un contenedor con overflow normal. Sin snap: con
-// movimiento continuo, el snap solo generaría tirones.
 .certs-grid {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  padding: 22px 12px;
-  overflow-x: auto;
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
 }
 
 @media (min-width: 768px) {
   .certs-grid {
-    gap: 20px;
-    padding: 34px 24px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-// Arrastrar con el ratón para adelantar/retrasar la cinta a mano, con
-// inercia al soltar (ver assets/js/certsMarquee.js). Solo aplica con
-// ratón: en touch/trackpad el scroll nativo ya vale y no conviene
-// interferir — ahí el avance automático sigue effectivamente igual.
-@media (hover: hover) and (pointer: fine) {
+@media (min-width: 992px) {
   .certs-grid {
-    cursor: grab;
-  }
-
-  .certs-grid.is-dragging {
-    cursor: grabbing;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
-.certs-grid.is-dragging,
-.certs-grid.is-dragging * {
-  user-select: none;
-}
-
-.cert-tile img {
-  -webkit-user-drag: none;
-}
-
-// Cada certificado es un <button> real (no una <img> con data-bs-toggle):
-// además de abrir el modal con la versión ampliada, queda enfocable con
-// teclado, cosa que un <img> nunca es.
-//
-// Móvil: ancho en % para que quepan exactamente 2 (más grandes que
-// cuando eran 3). Escritorio: ancho fijo en px — como la ventana ya
-// ocupa todo el ancho de su padre, caben tantas como el sitio permita
-// en vez de un número fijo.
+// Cada certificado es un <button> real: además de abrir el modal con la
+// versión ampliada, queda enfocable con teclado.
 .cert-tile {
-  flex: 0 0 calc((100% - 10px) / 2);
   display: flex;
   flex-direction: column;
   padding: 0;
   border: 1px solid var(--border);
   border-radius: 4px;
-  background: transparent;
+  background: var(--bg-panel);
   overflow: hidden;
-  cursor: pointer;
   text-align: left;
   transition: border-color $transition;
 
@@ -1133,7 +998,6 @@ html[data-bs-theme="light"] .hero-section {
     aspect-ratio: 700 / 539;
     object-fit: cover;
     display: block;
-    transition: transform 220ms ease;
   }
 
   &:hover {
@@ -1143,18 +1007,6 @@ html[data-bs-theme="light"] .hero-section {
   &:focus-visible {
     outline: none;
     box-shadow: 0 0 0 3px rgba($accent, 0.35);
-  }
-}
-
-@media (min-width: 768px) {
-  .cert-tile {
-    flex: 0 0 220px;
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .cert-tile:hover img {
-    transform: scale(1.04);
   }
 }
 
@@ -1215,25 +1067,29 @@ html[data-bs-theme="light"] .hero-section {
         SKILLS
 ----------------------
 */
-.skills-grid-outer {
+.skills-groups {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 20px;
+  gap: 32px 48px;
 }
 
 @media (min-width: 768px) {
-  .skills-grid-outer {
+  .skills-groups {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
   }
 }
 
+.skills-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin: 0 0 14px;
+}
+
+// Tres columnas iguales en todos los grupos, para que cuadren entre sí
 .skills-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  padding: 24px;
-  justify-items: center;
+  gap: 10px;
 }
 
 .skill-tile {
@@ -1241,11 +1097,15 @@ html[data-bs-theme="light"] .hero-section {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  width: 88px;
-  padding: 13px 6px 11px;
-  border-radius: 4px;
+  gap: 8px;
+  min-height: 84px;
+  padding: 10px 6px;
   border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-panel);
+  color: var(--text);
+  font-size: 0.86rem;
+  text-align: center;
   transition: border-color $transition;
 
   img {
@@ -1253,27 +1113,426 @@ html[data-bs-theme="light"] .hero-section {
     height: 28px;
   }
 
-  span {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.68rem;
-    color: var(--text-dim);
-    text-align: center;
-    line-height: 1.25;
-  }
-
   &:hover {
     border-color: var(--accent);
+    color: var(--text);
+    opacity: 1;
+  }
+}
+
+/*
+----------------------
+   IA
+----------------------
+*/
+// Los personajes son SVG en píxeles dentro de index.php; aquí van sus
+// animaciones. Las medidas de los translate son píxeles del dibujo (32x24).
+.ia-cast {
+  display: grid;
+  gap: 10px;
+
+  @media (min-width: 992px) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.ia-card {
+  flex-direction: row;
+  align-items: center;
+  color: var(--text);
+
+  &:hover {
+    color: var(--text);
+    opacity: 1;
+
+    .ia-pj {
+      animation: pj-salto 0.45s ease-out;
+    }
+
+    strong {
+      color: var(--accent);
+    }
   }
 
-  &.text-only {
-    width: auto;
-    padding-left: 14px;
-    padding-right: 14px;
+  @media (min-width: 992px) {
+    flex-direction: column;
+    padding: 28px 16px 24px;
+    text-align: center;
+  }
+}
 
-    span {
-      color: var(--text);
-      white-space: nowrap;
-    }
+.ia-pj {
+  flex: none;
+  width: 96px;
+  height: 72px;
+  overflow: visible;
+
+  @media (min-width: 992px) {
+    width: 128px;
+    height: 96px;
+  }
+}
+
+.ia-texto {
+  display: grid;
+  gap: 6px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+
+  strong {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--text-strong);
+    transition: color $transition;
+  }
+}
+
+.ia-titulo {
+  margin-top: 40px;
+}
+
+// Dos grupos de 2x2, alineados con las columnas de las tecnologías. Hasta
+// que caben así, van uno debajo del otro.
+.ia-grupos {
+  margin-top: 40px;
+
+  @media (min-width: 768px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 1200px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  > div {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@keyframes pj-salto {
+  40% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes pj-paso {
+  50% {
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes pj-paseo {
+  0%,
+  8% {
+    transform: translateX(-2px);
+  }
+
+  42%,
+  58% {
+    transform: translateX(2px);
+  }
+
+  92%,
+  100% {
+    transform: translateX(-2px);
+  }
+}
+
+@keyframes pj-parpadeo {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+
+  96%,
+  98% {
+    transform: scaleY(0.15);
+  }
+}
+
+@keyframes pj-saludo {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+
+  74%,
+  82%,
+  90% {
+    transform: translateY(-4px);
+  }
+
+  78%,
+  86% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes pj-giro {
+  0% {
+    opacity: 1;
+  }
+
+  25%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes pj-cursor {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes pj-carga {
+  0% {
+    transform: scaleY(0.125);
+  }
+
+  60%,
+  80% {
+    transform: none;
+  }
+
+  100% {
+    transform: scaleY(0.125);
+  }
+}
+
+// Un paquete por ruta, y cada nodo se ilumina cuando le llega el suyo
+@keyframes pj-ruta-1 {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+
+  6% {
+    transform: translateX(2px);
+  }
+
+  16% {
+    transform: translate(2px, -5px);
+  }
+
+  20% {
+    transform: translate(4px, -7px);
+  }
+
+  32% {
+    transform: translate(13px, -7px);
+    opacity: 1;
+  }
+
+  33%,
+  100% {
+    transform: translate(13px, -7px);
+    opacity: 0;
+  }
+}
+
+@keyframes pj-ruta-2 {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+
+  32% {
+    transform: translateX(14px);
+    opacity: 1;
+  }
+
+  33%,
+  100% {
+    transform: translateX(14px);
+    opacity: 0;
+  }
+}
+
+@keyframes pj-ruta-3 {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+
+  6% {
+    transform: translateX(2px);
+  }
+
+  16% {
+    transform: translate(2px, 5px);
+  }
+
+  20% {
+    transform: translate(4px, 7px);
+  }
+
+  32% {
+    transform: translate(13px, 7px);
+    opacity: 1;
+  }
+
+  33%,
+  100% {
+    transform: translate(13px, 7px);
+    opacity: 0;
+  }
+}
+
+@keyframes pj-nodo {
+  0%,
+  30%,
+  50%,
+  100% {
+    transform: none;
+  }
+
+  36% {
+    transform: scale(1.5);
+  }
+}
+
+@keyframes pj-cabeceo {
+  0%,
+  55%,
+  100% {
+    transform: none;
+  }
+
+  62%,
+  72% {
+    transform: translate(-1px, 2px);
+  }
+
+  67% {
+    transform: translate(-1px, 1px);
+  }
+}
+
+.ia-pj {
+  g,
+  .paquete {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .pata {
+    animation: pj-paso 0.5s steps(1) infinite;
+  }
+
+  .pata.b {
+    animation-delay: -0.25s;
+  }
+
+  .ojos {
+    animation: pj-parpadeo 4.2s steps(1) infinite;
+  }
+
+  .paquete {
+    opacity: 0;
+  }
+}
+
+.pj-claude {
+  .anda {
+    animation: pj-paseo 6s steps(8) infinite;
+  }
+
+  .brazo.d {
+    animation: pj-saludo 6s steps(1) infinite;
+  }
+}
+
+// La flor gira en cuatro fotogramas de 15 grados: a los 60 coincide consigo
+// misma y el bucle no se nota.
+.pj-codex {
+  .giro {
+    opacity: 0;
+    animation: pj-giro 2s steps(1) infinite;
+  }
+
+  .g1 {
+    opacity: 1;
+  }
+
+  .g2 {
+    animation-delay: -1.5s;
+  }
+
+  .g3 {
+    animation-delay: -1s;
+  }
+
+  .g4 {
+    animation-delay: -0.5s;
+  }
+
+  .cursor {
+    animation: pj-cursor 1.1s steps(1) infinite;
+  }
+}
+
+.pj-opencode .relleno {
+  transform-origin: bottom;
+  animation: pj-carga 3.6s steps(8) infinite;
+}
+
+.pj-openrouter {
+  .via {
+    opacity: 0.55;
+  }
+
+  .paquete,
+  .nodo {
+    animation: pj-ruta-1 4.5s linear infinite;
+  }
+
+  .p2 {
+    animation-name: pj-ruta-2;
+  }
+
+  .p3 {
+    animation-name: pj-ruta-3;
+  }
+
+  .nodo {
+    animation-name: pj-nodo;
+  }
+
+  .p2,
+  .n2 {
+    animation-delay: 1.5s;
+  }
+
+  .p3,
+  .n3 {
+    animation-delay: 3s;
+  }
+}
+
+.pj-herdr {
+  .cabeza {
+    animation: pj-cabeceo 5s steps(1) infinite;
+  }
+
+  .pata {
+    animation-duration: 0.9s;
+  }
+
+  .pata.b {
+    animation-delay: -0.45s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ia-card .ia-pj,
+  .ia-card .ia-pj * {
+    animation: none;
   }
 }
 
@@ -1282,11 +1541,58 @@ html[data-bs-theme="light"] .hero-section {
         FORM
 ----------------------
 */
-// Es un objeto único (el formulario), se centra como tarjeta en la
-// página.
-.contact-window {
-  max-width: 640px;
-  margin: 0 auto;
+// El formulario, en el centro de la página; el texto, en el hueco de su
+// izquierda y centrado en altura. Si no cabe, el texto va encima.
+.contact-grid {
+  display: grid;
+  gap: 32px;
+  grid-template-columns: minmax(0, 600px);
+  justify-content: center;
+
+  @media (min-width: 1200px) {
+    gap: 40px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 540px) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+.contact-motivos {
+  display: grid;
+  gap: 24px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: 16px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  h3 {
+    margin: 0 0 6px;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  a {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 0.9rem;
+  }
+
+  // Encima del formulario hay ancho de sobra para ponerlos en paralelo
+  @media (min-width: 576px) and (max-width: 1199.98px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .field-group {
@@ -1508,104 +1814,11 @@ html[data-bs-theme="light"] #cambiarTema {
 }
 
 /*
-======================================================================
-   ANIMACIONES EXPERIMENTALES — cada bloque es independiente y se
-   puede borrar por separado sin afectar a los demás. Pensadas para
-   probar y quedarse solo con las que convenzan.
-======================================================================
+----------------------
+   BRILLO DE LOS BOTONES
+----------------------
 */
-
-/* ---- EXP 1: fondo del hero — resplandor de "pantalla encendida" centrado tras la ventana terminal, con una respiración muy sutil ---- */
-.hero-section {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-
-.hero-section::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  // En pantallas estrechas, 640px de diámetro es más ancho que el
-  // propio viewport: el overflow:hidden de .hero-section lo recorta en
-  // un borde duro y poco favorecedor a los lados. min() lo encoge
-  // junto con el ancho de pantalla (hasta 640px como techo en tablet+).
-  width: min(640px, 88vw);
-  height: min(640px, 88vw);
-  transform: translate(-50%, -50%);
-  z-index: -1;
-  background: radial-gradient(circle, rgba(var(--glow-rgb), var(--aurora-alpha)), transparent 70%);
-  filter: blur(70px);
-  animation: heroGlowBreathe 7s ease-in-out infinite;
-  pointer-events: none;
-}
-
-@keyframes heroGlowBreathe {
-
-  0%,
-  100% {
-    transform: translate(-50%, -50%) scale(1);
-  }
-
-  50% {
-    transform: translate(-50%, -50%) scale(1.08);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-section::before {
-    animation: none;
-  }
-}
-
-/* ---- EXP 2: mancha de luz que sigue al ratón por toda la web, siempre detrás del contenido (ver assets/js/mouseSpotlight.js) ---- */
-// Solo con puntero fino Y pantalla de escritorio: en touch no hay
-// ratón que lo mueva, así que se quedaría como una mancha fija en el
-// sitio del último toque. (hover:hover)/(pointer:fine) no basta por sí
-// solo — algunos portátiles con pantalla táctil siguen reportando
-// "fine" porque también tienen trackpad, aunque se esté usando el
-// dedo — por eso se añade además el ancho mínimo de escritorio.
-@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background: radial-gradient(150px circle at var(--spot-x, 50vw) var(--spot-y, 30vh), rgba(var(--glow-rgb), var(--spotlight-alpha)), transparent 70%);
-    pointer-events: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body::before {
-    display: none;
-  }
-}
-
-// En modo claro se quita del todo: mezclado con el fondo casi blanco
-// bajaba el contraste del texto normal a su paso (ver --text más arriba).
-html[data-bs-theme="light"] body::before {
-  display: none;
-}
-
-/* ---- EXP 3: la ventana del hero aparece 1s después de cargar la página, con el mismo fundido+desplazamiento que el resto de secciones al hacer scroll (reutiliza .reveal/.is-visible; ver assets/js/heroReveal.js) ---- */
-
-/* ---- EXP 4: barra de progreso de scroll (ver assets/js/scrollProgress.js) ---- */
-.scroll-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left;
-  z-index: 1050;
-  pointer-events: none;
-}
-
-/* ---- EXP 5: barrido de brillo al pasar el ratón por los botones .boton, los iconos de redes sociales .nav-link.icono y el botón "volver arriba" ---- */
+// Un barrido de luz cruza el botón al pasar el ratón
 .boton,
 .nav-link.icono {
   position: relative;
@@ -1640,89 +1853,93 @@ html[data-bs-theme="light"] body::before {
   }
 }
 
-/* ---- EXP 6: elevación de las imágenes de proyectos al pasar el ratón ---- */
-.project-image {
-  transition: transform 220ms ease;
-}
+@media (prefers-reduced-motion: reduce) {
 
-@media (hover: hover) and (pointer: fine) {
-  .project-item:hover .project-image {
-    transform: translateY(-4px) scale(1.015);
+  .boton::before,
+  .nav-link.icono::before,
+  .back-to-top::before {
+    display: none;
   }
 }
 
-/* ---- EXP 7: rebote del icono al pasar el ratón por una skill ---- */
-.skill-tile img {
-  transition: transform 150ms ease;
+/*
+----------------------
+   PÁGINAS INTERIORES
+----------------------
+*/
+// /servicios y /proyectos/...
+.page {
+  padding: 120px 0 72px;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .skill-tile:hover img {
-    transform: scale(1.12);
+.page-title {
+  font-size: clamp(1.9rem, 6vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 14px 0 12px;
+}
+
+.page-lede {
+  max-width: 62ch;
+  font-size: 1.08rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+  margin: 0 0 24px;
+}
+
+.page-subtitle {
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin: 56px 0 24px;
+}
+
+.page-note {
+  margin: 40px 0 0;
+  color: var(--text-muted);
+}
+
+.page .hero-actions {
+  margin-top: 24px;
+}
+
+.page-image,
+.shots img {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.page-image {
+  margin-top: 40px;
+
+  &.is-photo {
+    max-width: 760px;
   }
 }
 
-/* ---- EXP 9: "semáforos" de las ventanas terminal con el color de macOS siempre puesto, y un pequeño brillo extra al pasar el ratón por la barra ---- */
-.win-dot:nth-child(1) {
-  background: #ff5f57;
-}
+.shots {
+  display: grid;
+  gap: 32px;
+  margin-top: 56px;
 
-.win-dot:nth-child(2) {
-  background: #ffbd2e;
-}
-
-.win-dot:nth-child(3) {
-  background: #28c840;
-}
-
-.win-dot {
-  transition: transform 160ms ease, box-shadow 160ms ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .win-bar:hover .win-dot {
-    transform: scale(1.15);
+  figure {
+    margin: 0;
   }
 
-  .win-bar:hover .win-dot:nth-child(1) {
-    box-shadow: 0 0 6px 1px rgba(255, 95, 87, 0.55);
-  }
-
-  .win-bar:hover .win-dot:nth-child(2) {
-    box-shadow: 0 0 6px 1px rgba(255, 189, 46, 0.55);
-  }
-
-  .win-bar:hover .win-dot:nth-child(3) {
-    box-shadow: 0 0 6px 1px rgba(40, 200, 64, 0.55);
+  figcaption {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    color: var(--text-dim);
   }
 }
 
-/* ---- EXP 11: barra de scroll del navegador en el color de acento (no es una animación, pero encaja con el resto de retoques) ---- */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--accent) var(--bg-panel);
-}
-
-*::-webkit-scrollbar {
-  width: 10px;
-}
-
-*::-webkit-scrollbar-track {
-  background: var(--bg-panel);
-}
-
-*::-webkit-scrollbar-thumb {
-  background-color: var(--accent);
-  border-radius: 999px;
-  border: 2px solid var(--bg-panel);
-}
 /*
 ----------------------
    PÁGINAS LEGALES
 ----------------------
 */
-// /privacidad y /terminos: mismo look de ventana de terminal que el
-// resto de la web, con el texto en una columna legible.
+// /privacidad y /terminos: el texto en una columna legible.
 .legal-page {
   padding-top: 96px;
   padding-bottom: 48px;
@@ -1762,7 +1979,10 @@ html[data-bs-theme="light"] body::before {
     margin-bottom: 0.35rem;
   }
 
+  // En móvil la tabla se desplaza dentro de su sitio, no la página entera
   table {
+    display: block;
+    overflow-x: auto;
     width: 100%;
     margin-bottom: 1rem;
     font-size: 0.92rem;
@@ -1779,7 +1999,7 @@ html[data-bs-theme="light"] body::before {
   th {
     font-family: "JetBrains Mono", monospace;
     font-size: 0.8rem;
-    background: var(--bg-titlebar);
+    background: var(--bg);
     color: var(--text-strong);
   }
 }

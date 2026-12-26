@@ -59,7 +59,6 @@ a {
     height: 2px;
     border-radius: 1px;
     background: var(--accent);
-    box-shadow: 0 0 8px 1px var(--accent);
     transform: scaleX(0);
     transform-origin: left;
     opacity: 0;

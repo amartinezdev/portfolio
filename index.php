@@ -197,6 +197,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
   }
 }
+require_once __DIR__ . '/includes/iconos.php';
 ?>
 <!doctype html>
 <html lang="es" data-bs-theme="dark">
@@ -221,7 +222,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
   })(window,document,'script','dataLayer','GTM-TGNZRFLL');</script>
   <!-- End Google Tag Manager -->
   <title>Álvaro Martínez | Desarrollador Web Full Stack en Murcia</title>
-  <meta name="description" content="Álvaro Martínez, desarrollador web Full Stack en Murcia. Webs y aplicaciones a medida como freelance para empresas y particulares. Proyectos y contacto." />
+  <meta name="description" content="Álvaro Martínez, desarrollador web Full Stack en Murcia. Proyectos reales con Java, Spring Boot, Angular y JavaScript, experiencia, CV y contacto." />
   <meta name="author" content="Álvaro Martínez" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://alvaromartinez.dev/" />
@@ -266,8 +267,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
   <link rel="icon" href="img/brand/am_bw.png" type="image/png" />
   <link rel="apple-touch-icon" href="img/brand/am_bw.png" />
   <!-- Poppins y JetBrains Mono se sirven en local (assets/fonts/, @font-face en styles.scss); ya no hace falta Google Fonts. -->
-  <link rel="stylesheet" href="assets/css/style.css" />
-  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261226z" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261226z" />
 
   <script type="application/ld+json">
   {
@@ -323,69 +324,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
           "Desarrollo web freelance",
           "Diseño web a medida",
           "Mantenimiento web",
-          "SEO técnico"
+          "SEO técnico",
+          "Agentes de IA",
+          "Model Context Protocol (MCP)",
+          "Claude Code",
+          "Codex",
+          "OpenCode",
+          "OpenRouter",
+          "Automatización con IA"
         ],
         "knowsLanguage": "es",
-        "hasOfferCatalog": {
-          "@type": "OfferCatalog",
-          "name": "Servicios de desarrollo web freelance",
-          "itemListElement": [
-            {
-              "@type": "Offer",
-              "itemOffered": {
-                "@type": "Service",
-                "name": "Diseño y desarrollo web a medida",
-                "description": "Diseño y desarrollo de webs corporativas a medida, sin CMS ni plantillas: adaptadas a móvil, con tema claro y oscuro y SEO técnico desde el primer día.",
-                "serviceType": "Diseño y desarrollo web",
-                "provider": { "@id": "https://alvaromartinez.dev/#person" },
-                "areaServed": [
-                  { "@type": "City", "name": "Murcia" },
-                  { "@type": "Country", "name": "España" }
-                ],
-                "availableChannel": {
-                  "@type": "ServiceChannel",
-                  "serviceUrl": "https://alvaromartinez.dev/#contact"
-                }
-              }
-            },
-            {
-              "@type": "Offer",
-              "itemOffered": {
-                "@type": "Service",
-                "name": "Aplicaciones web a medida",
-                "description": "Aplicaciones y paneles de gestión a medida con usuarios, roles y permisos, base de datos propia, histórico auditable y API REST documentada.",
-                "serviceType": "Desarrollo de software a medida",
-                "provider": { "@id": "https://alvaromartinez.dev/#person" },
-                "areaServed": [
-                  { "@type": "City", "name": "Murcia" },
-                  { "@type": "Country", "name": "España" }
-                ],
-                "availableChannel": {
-                  "@type": "ServiceChannel",
-                  "serviceUrl": "https://alvaromartinez.dev/#contact"
-                }
-              }
-            },
-            {
-              "@type": "Offer",
-              "itemOffered": {
-                "@type": "Service",
-                "name": "Mantenimiento y optimización web",
-                "description": "Auditoría de rendimiento, SEO y accesibilidad, corrección de errores, actualizaciones y copias de seguridad sobre webs ya existentes.",
-                "serviceType": "Mantenimiento web",
-                "provider": { "@id": "https://alvaromartinez.dev/#person" },
-                "areaServed": [
-                  { "@type": "City", "name": "Murcia" },
-                  { "@type": "Country", "name": "España" }
-                ],
-                "availableChannel": {
-                  "@type": "ServiceChannel",
-                  "serviceUrl": "https://alvaromartinez.dev/#contact"
-                }
-              }
-            }
-          ]
-        },
         "email": "mailto:alvaromartinezdev@gmail.com",
         "sameAs": [
           "https://github.com/amartinezdev",
@@ -450,7 +398,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         "primaryImageOfPage": {
           "@id": "https://alvaromartinez.dev/#personimage"
         },
-        "dateModified": "2026-08-22",
+        "dateModified": "2026-12-26",
         "inLanguage": "es"
       }
     ]
@@ -480,7 +428,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 </head>
 
 <body class="vh-100">
-  <div id="scrollProgress" class="scroll-progress" aria-hidden="true"></div>
   <!-- Google Tag Manager (noscript) -->
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TGNZRFLL"
   height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -543,16 +490,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
           <a class="nav-link" href="#projects">proyectos</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="#certificados">certificados</a>
-        </li>
-        <li class="nav-item">
           <a class="nav-link" href="#skills">skills</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="#servicios">servicios</a>
+          <a class="nav-link" href="#certificados">certificados</a>
         </li>
         <li class="nav-item">
           <a class="nav-link" href="#contact">contacto</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/servicios/">servicios</a>
         </li>
       </ul>
       <button class="btn position-absolute top-50 end-0 translate-middle-y me-4" id="cambiarTema" onclick="changeTheme()" aria-pressed="false" aria-label="Alternar tema" title="Alternar tema" type="button">
@@ -570,19 +517,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
   <!--  HEADER  -->
   <header class="hero-section" id="inicio">
-    <div class="win hero-window reveal" data-reveal-step="1">
-      <div class="win-bar">
-        <span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span>
-        <span class="win-name">zsh — ~/alvaromartinez.dev</span>
-      </div>
-      <div class="hero-body">
-        <p class="term-prompt mb-0 reveal" data-reveal-step="2">~ $ echo $SALUDO</p>
-        <p class="hero-greeting reveal" data-reveal-step="2">👋 <span id="palabras">Hey!</span></p>
-        <p class="term-prompt mb-0 reveal" data-reveal-step="3">~ $ whoami</p>
-        <h1 class="hero-name reveal" data-reveal-step="3">Álvaro Martínez</h1>
-        <p class="term-prompt mb-0 reveal" data-reveal-step="4">~ $ echo $PROFESION</p>
-        <h2 class="hero-role reveal" data-reveal-step="4">Desarrollador Web Full Stack en Murcia</h2>
-        <a class="btn boton reveal" data-reveal-step="5" href="#about" role="button">→ sobre_mi.sh</a>
+    <canvas class="hero-canvas" aria-hidden="true"></canvas>
+    <div class="container hero-content">
+      <p class="hero-greeting reveal" data-reveal-step="1">👋 <span id="palabras">Hey!</span></p>
+      <h1 class="hero-name reveal" data-reveal-step="2">Álvaro Martínez</h1>
+      <h2 class="hero-role reveal" data-reveal-step="3">Desarrollador Web Full Stack en Murcia</h2>
+      <div class="hero-actions reveal" data-reveal-step="4">
+        <a class="btn boton" href="#projects">ver proyectos</a>
       </div>
     </div>
   </header>
@@ -596,22 +537,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <!--  ABOUT  -->
     <section class="section-py">
       <div class="section-eyebrow reveal">
-        <span class="num">01</span>
         <h2 class="section-title mb-0">sobre_mi/</h2>
       </div>
-      <div class="row g-4 align-items-center mt-2 about-card reveal">
+      <div class="row g-4 align-items-center mt-2 reveal">
         <div class="col-12 mb-4 mb-md-0 col-md-auto">
-          <div class="win about-photo-window">
-            <div class="win-bar">
-              <span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span>
-              <span class="win-name">alvaro.webp</span>
-            </div>
+          <div class="about-photo">
             <img src="img/profile/alvaro-martinez.webp" alt="Álvaro Martínez, desarrollador web Full Stack en Murcia" width="280" height="330" />
           </div>
         </div>
         <div class="col-12 text-start col-md">
           <p class="lead">
-Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con <span class="tag">Java</span>&#8288;, <span class="tag">Spring Boot</span>&#8288;, <span class="tag">JavaScript</span>&#8288;, <span class="tag">React</span>&#8288;, <span class="tag">Node.js</span> y <span class="tag">SQL</span>&#8288;, desarrollando aplicaciones web completas desde la base de datos hasta la interfaz de usuario.
+Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con Java, Spring Boot, JavaScript, React, Node.js y SQL, desarrollando aplicaciones web completas desde la base de datos hasta la interfaz de usuario.
           </p>
           <div class="d-flex flex-wrap justify-content-center justify-content-md-start align-items-center gap-3 mt-4">
             <nav class="nav align-items-center gap-2">
@@ -635,14 +571,14 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con <spa
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-download" aria-hidden="true">
                 <use href="#icon-download"></use>
               </svg>
-              descargar_cv.pdf
+              descargar cv
             </a>
           </div>
         </div>
       </div>
 
       <div class="timeline">
-        <p class="term-prompt mb-0 reveal">~ $ cat experiencia.log</p>
+        <h3 class="timeline-title reveal">experiencia</h3>
         <div class="timeline-track">
           <span class="timeline-line" aria-hidden="true"></span>
           <span class="timeline-line-fill" aria-hidden="true"></span>
@@ -650,16 +586,16 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con <spa
             <span class="timeline-dot" aria-hidden="true"></span>
             <div class="timeline-content">
               <span class="timeline-date mono">09/2026 – Actualidad</span>
-              <h3 class="timeline-role">Desarrollador de Software <span class="timeline-company">@ NTT DATA</span></h3>
+              <h4 class="timeline-role">Desarrollador de Software <span class="timeline-company">@ NTT DATA</span></h4>
               <div class="timeline-meta">
                 <span class="tag">Murcia, España</span>
                 <span class="tag">Cliente: BBVA</span>
               </div>
               <ul class="timeline-list">
-                <li>Desarrollo herramientas de automatización con <span class="tag">Python</span> e <span class="tag">IA</span> que reducen tareas manuales y agilizan los flujos de trabajo del equipo.</li>
+                <li>Desarrollo herramientas de automatización con Python e IA que reducen tareas manuales y agilizan los flujos de trabajo del equipo.</li>
                 <li>Integro modelos de IA generativa en procesos internos, construyendo soluciones a medida para casos de uso del cliente.</li>
-                <li>Diseño y mantengo procesos de integración de datos entre sistemas, aplicando buenas prácticas de código, control de versiones con <span class="tag">Git</span> y revisión entre pares.</li>
-                <li>Trabajo en equipo multidisciplinar bajo metodología ágil <span class="tag">SCRUM</span>&#8288;, participando en el ciclo completo: análisis, desarrollo, pruebas y despliegue.</li>
+                <li>Diseño y mantengo procesos de integración de datos entre sistemas, aplicando buenas prácticas de código, control de versiones con Git y revisión entre pares.</li>
+                <li>Trabajo en equipo multidisciplinar bajo metodología ágil SCRUM, participando en el ciclo completo: análisis, desarrollo, pruebas y despliegue.</li>
               </ul>
             </div>
           </div>
@@ -668,15 +604,15 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con <spa
             <span class="timeline-dot" aria-hidden="true"></span>
             <div class="timeline-content">
               <span class="timeline-date mono">02/2026 – 06/2026</span>
-              <h3 class="timeline-role">Desarrollador de Software <span class="timeline-company">@ NTT DATA</span></h3>
+              <h4 class="timeline-role">Desarrollador de Software <span class="timeline-company">@ NTT DATA</span></h4>
               <div class="timeline-meta">
                 <span class="tag">Murcia, España</span>
                 <span class="tag">Contrato de prácticas</span>
               </div>
               <ul class="timeline-list">
-                <li>Desarrollé backend con <span class="tag">Python</span> y <span class="tag">SQL</span> para aplicaciones corporativas.</li>
+                <li>Desarrollé backend con Python y SQL para aplicaciones corporativas.</li>
                 <li>Diseñé y mantuve consultas sobre bases de datos relacionales.</li>
-                <li>Desarrollé nuevas funcionalidades y resolví incidencias siguiendo metodología ágil <span class="tag">SCRUM</span>&#8288;.</li>
+                <li>Desarrollé nuevas funcionalidades y resolví incidencias siguiendo metodología ágil SCRUM.</li>
               </ul>
             </div>
           </div>
@@ -685,13 +621,13 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con <spa
             <span class="timeline-dot" aria-hidden="true"></span>
             <div class="timeline-content">
               <span class="timeline-date mono">03/2023 – 06/2024</span>
-              <h3 class="timeline-role">Técnico Informático <span class="timeline-company">@ 4GL</span></h3>
+              <h4 class="timeline-role">Técnico Informático <span class="timeline-company">@ 4GL</span></h4>
               <div class="timeline-meta">
                 <span class="tag">España</span>
               </div>
               <ul class="timeline-list">
                 <li>Automaticé e integré software corporativo, mejorando los procesos internos.</li>
-                <li>Aumenté la productividad interna en un <span class="tag">20%</span> mediante la optimización de procesos.</li>
+                <li>Aumenté la productividad interna en un 20% mediante la optimización de procesos.</li>
                 <li>Diagnostiqué y resolví incidencias técnicas, documentando cada solución.</li>
               </ul>
             </div>
@@ -701,13 +637,13 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con <spa
             <span class="timeline-dot" aria-hidden="true"></span>
             <div class="timeline-content">
               <span class="timeline-date mono">02/2019 – 03/2023</span>
-              <h3 class="timeline-role">Empleado de Back Office <span class="timeline-company">@ ISGF</span></h3>
+              <h4 class="timeline-role">Empleado de Back Office <span class="timeline-company">@ ISGF</span></h4>
               <div class="timeline-meta">
                 <span class="tag">España</span>
               </div>
               <ul class="timeline-list">
                 <li>Ascendido a Back Office en menos de 8 meses por cumplimiento de objetivos.</li>
-                <li>Coordiné un equipo como Líder de Equipo, con seguimiento de tareas mediante <span class="tag">KPIs</span>&#8288;.</li>
+                <li>Coordiné un equipo como Líder de Equipo, con seguimiento de tareas mediante KPIs.</li>
               </ul>
             </div>
           </div>
@@ -720,13 +656,12 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con <spa
   <div class="container" id="projects">
     <section class="section-py">
       <div class="section-eyebrow reveal">
-        <span class="num">02</span>
         <h2 class="section-title mb-0">proyectos/</h2>
       </div>
-      <p class="section-lede mb-4 reveal">Una muestra de proyectos prácticos, de la base de datos a la interfaz.</p>
+      <p class="section-lede mb-4 reveal">Aplicaciones, webs y herramientas, de la base de datos a la interfaz.</p>
 
       <div class="project-list">
-        <div class="project-item reveal">
+        <div class="tarjeta project-item reveal">
           <img
             src="img/projects/stock3d.webp"
             srcset="img/projects/stock3d-350.webp 350w, img/projects/stock3d.webp 700w"
@@ -737,20 +672,18 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con <spa
             height="525"
             loading="lazy" />
           <div class="project-body">
-            <h3 class="project-title">&gt; Stock3D</h3>
+            <h3 class="project-title">Stock3D</h3>
             <div class="project-tags">
               <span class="tag">Spring Boot</span>
               <span class="tag">Angular</span>
               <span class="tag">PostgreSQL</span>
             </div>
             <p class="project-desc">Aplicación full stack hecha <strong>para un cliente real</strong> que imprime en 3D: controla los rollos cerrados, el material en uso, las ventas y un histórico auditable de cada movimiento. API REST con autenticación JWT y roles, <strong>52 tests</strong> en el backend y despliegue en contenedores con Docker.</p>
-            <div class="project-links">
-              <a href="https://github.com/amartinezdev/stock3d-app" target="_blank" rel="noopener noreferrer" class="cmd-link">$ github</a>
-            </div>
+            <a href="/proyectos/stock3d/" class="cmd-link project-more" aria-label="Ver más sobre Stock3D">ver más...</a>
           </div>
         </div>
 
-        <div class="project-item reveal">
+        <div class="tarjeta project-item reveal">
           <img
             src="img/projects/mondejar-turpin.webp"
             srcset="img/projects/mondejar-turpin-350.webp 350w, img/projects/mondejar-turpin.webp 700w"
@@ -761,20 +694,18 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con <spa
             height="525"
             loading="lazy" />
           <div class="project-body">
-            <h3 class="project-title">&gt; Mondéjar &amp; Turpín</h3>
+            <h3 class="project-title">Mondéjar &amp; Turpín</h3>
             <div class="project-tags">
               <span class="tag">JavaScript</span>
               <span class="tag">PHP</span>
               <span class="tag">SEO</span>
             </div>
             <p class="project-desc">Web corporativa a medida para un despacho de abogados de Murcia: <strong>proyecto real para un cliente real, hoy en producción</strong>. Desarrollada <strong>sin CMS ni plantillas</strong>, con HTML, CSS y JavaScript propios, formulario de contacto en PHP, tema claro/oscuro y SEO técnico con datos estructurados.</p>
-            <div class="project-links">
-              <a href="https://mondejaryturpin.com" target="_blank" rel="noopener noreferrer" class="cmd-link cmd-link--preview-glow">$ preview</a>
-            </div>
+            <a href="/proyectos/mondejar-turpin/" class="cmd-link project-more" aria-label="Ver más sobre Mondéjar &amp; Turpín">ver más...</a>
           </div>
         </div>
 
-        <div class="project-item reveal">
+        <div class="tarjeta project-item reveal">
           <img
             src="img/projects/cine.webp"
             srcset="img/projects/cine-350.webp 350w, img/projects/cine.webp 700w"
@@ -785,20 +716,17 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con <spa
             height="525"
             loading="lazy" />
           <div class="project-body">
-            <h3 class="project-title">&gt; Cine</h3>
+            <h3 class="project-title">Cine</h3>
             <div class="project-tags">
               <span class="tag">Laravel</span>
               <span class="tag">MySQL</span>
             </div>
             <p class="project-desc">Aplicación de gestión de cartelera para un cine construida con Laravel: catálogo público de películas, panel de administración y notificaciones por Telegram.</p>
-            <div class="project-links">
-              <a href="https://github.com/amartinezdev/cine" target="_blank" rel="noopener noreferrer" class="cmd-link">$ github</a>
-              <a href="https://alvaromartinez.dev/cine/login" target="_blank" rel="noopener noreferrer" class="cmd-link cmd-link--preview-glow">$ preview</a>
-            </div>
+            <a href="/proyectos/cine/" class="cmd-link project-more" aria-label="Ver más sobre Cine">ver más...</a>
           </div>
         </div>
 
-        <div class="project-item reveal">
+        <div class="tarjeta project-item reveal">
           <img
             src="img/projects/restaurante.webp"
             srcset="img/projects/restaurante-350.webp 350w, img/projects/restaurante.webp 700w"
@@ -809,99 +737,52 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con <spa
             height="525"
             loading="lazy" />
           <div class="project-body">
-            <h3 class="project-title">&gt; Restaurante</h3>
+            <h3 class="project-title">Restaurante</h3>
             <div class="project-tags">
               <span class="tag">PHP</span>
               <span class="tag">MySQL</span>
             </div>
             <p class="project-desc">Proyecto práctico de un restaurante desarrollado con PHP y MySQL. Simula la funcionalidad de un restaurante real.</p>
-            <div class="project-links">
-              <a href="https://github.com/amartinezdev/restaurante" target="_blank" rel="noopener noreferrer" class="cmd-link">$ github</a>
-              <a href="https://alvaromartinez.dev/restaurante" target="_blank" rel="noopener noreferrer" class="cmd-link cmd-link--preview-glow">$ preview</a>
-            </div>
+            <a href="/proyectos/restaurante/" class="cmd-link project-more" aria-label="Ver más sobre Restaurante">ver más...</a>
           </div>
         </div>
 
-        <div class="project-item reveal">
+        <div class="tarjeta project-item reveal">
           <img
-            src="img/projects/pong.webp"
-            srcset="img/projects/pong-350.webp 350w, img/projects/pong.webp 700w"
+            src="img/projects/knit3d.webp"
+            srcset="img/projects/knit3d-350.webp 350w, img/projects/knit3d.webp 700w"
             sizes="(min-width: 768px) 260px, (min-width: 480px) 420px, 90vw"
             class="project-image"
-            alt="Captura del juego Pong recreado con Phaser y Vite"
+            alt="Osito 3D de Knit3D: la mitad izquierda es el modelo liso y la derecha, el mismo modelo con textura de punto"
             width="700"
             height="525"
             loading="lazy" />
           <div class="project-body">
-            <h3 class="project-title">&gt; Ping Pong</h3>
+            <h3 class="project-title">Knit3D</h3>
             <div class="project-tags">
-              <span class="tag">Phaser</span>
-              <span class="tag">Vite</span>
+              <span class="tag">JavaScript</span>
+              <span class="tag">WebGL</span>
+              <span class="tag">Web Workers</span>
             </div>
-            <p class="project-desc">Recreación del clásico Pong, desarrollado con Phaser e integrado con Vite. Permite partidas locales para dos jugadores.</p>
-            <div class="project-links">
-              <a href="https://github.com/amartinezdev/pong" target="_blank" rel="noopener noreferrer" class="cmd-link">$ github</a>
-              <a href="https://alvaromartinez.dev/pong" target="_blank" rel="noopener noreferrer" class="cmd-link cmd-link--preview-glow">$ preview</a>
-            </div>
+            <p class="project-desc">Herramienta web que convierte cualquier modelo 3D en uno de punto, listo para imprimir: abres un STL o 3MF, ajustas el tejido y descargas el resultado. <strong>Todo se procesa en el navegador</strong>, con un motor propio <strong>sin dependencias</strong>.</p>
+            <a href="/proyectos/knit3d/" class="cmd-link project-more" aria-label="Ver más sobre Knit3D">ver más...</a>
           </div>
         </div>
       </div>
     </section>
   </div>
 
-  <!-- CERTIFICADOS -->
   <div class="container">
-    <section class="section-py" id="certificados">
-      <div class="section-eyebrow reveal">
-        <span class="num">03</span>
-        <h2 class="section-title mb-0">certificados/</h2>
-      </div>
-      <p class="section-lede mb-4 reveal">Formación complementaria en IA, ingeniería de datos y desarrollo full-stack.</p>
-
-      <div class="win certs-window reveal">
-        <div class="win-bar">
-          <span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span>
-          <span class="win-name">certificados.log</span>
-        </div>
-        <div class="certs-grid">
-          <button type="button" class="cert-tile" data-bs-toggle="modal" data-bs-target="#certModal" data-cert-full="img/certs/AI-gen.png" data-cert-full-alt="Certificado de IA Generativa y su impacto en el negocio" aria-label="Ver certificado ampliado: IA Generativa y su impacto en el negocio">
-            <img src="img/certs/AI-gen-sm.png" srcset="img/certs/AI-gen-sm-260.png 260w, img/certs/AI-gen-sm.png 440w" sizes="220px" alt="Certificado de IA Generativa y su impacto en el negocio" width="440" height="339" loading="lazy" draggable="false" />
-            <span class="cert-tile-caption">IA Generativa</span>
-          </button>
-          <button type="button" class="cert-tile" data-bs-toggle="modal" data-bs-target="#certModal" data-cert-full="img/certs/udemy_JS.jpg" data-cert-full-alt="Certificado de JavaScript en Udemy" aria-label="Ver certificado ampliado: JavaScript · Udemy">
-            <img src="img/certs/udemy_JS_sm.png" srcset="img/certs/udemy_JS_sm-260.png 260w, img/certs/udemy_JS_sm.png 440w" sizes="220px" alt="Certificado de JavaScript en Udemy" width="440" height="339" loading="lazy" draggable="false" />
-            <span class="cert-tile-caption">JavaScript &middot; Udemy</span>
-          </button>
-          <button type="button" class="cert-tile" data-bs-toggle="modal" data-bs-target="#certModal" data-cert-full="img/certs/full-stack-eng.png" data-cert-full-alt="Certificado de Full-Stack Engineer" aria-label="Ver certificado ampliado: Full-Stack Engineer">
-            <img src="img/certs/full-stack-sm.png" srcset="img/certs/full-stack-sm-260.png 260w, img/certs/full-stack-sm.png 440w" sizes="220px" alt="Certificado de Full-Stack Engineer" width="440" height="339" loading="lazy" draggable="false" />
-            <span class="cert-tile-caption">Full-Stack Engineer</span>
-          </button>
-          <button type="button" class="cert-tile" data-bs-toggle="modal" data-bs-target="#certModal" data-cert-full="img/certs/data-eng.png" data-cert-full-alt="Certificado de Data Engineer" aria-label="Ver certificado ampliado: Data Engineer">
-            <img src="img/certs/data-eng-sm.png" srcset="img/certs/data-eng-sm-260.png 260w, img/certs/data-eng-sm.png 440w" sizes="220px" alt="Certificado de Data Engineer" width="440" height="339" loading="lazy" draggable="false" />
-            <span class="cert-tile-caption">Data Engineer</span>
-          </button>
-          <button type="button" class="cert-tile" data-bs-toggle="modal" data-bs-target="#certModal" data-cert-full="img/certs/claude.png" data-cert-full-alt="Certificado de Claude Code in Action" aria-label="Ver certificado ampliado: Claude Code in Action">
-            <img src="img/certs/claude-sm.png" srcset="img/certs/claude-sm-260.png 260w, img/certs/claude-sm.png 440w" sizes="220px" alt="Certificado de Claude Code in Action" width="440" height="339" loading="lazy" draggable="false" />
-            <span class="cert-tile-caption">Claude Code in Action</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
     <!-- SKILLS -->
     <section class="section-py" id="skills">
       <div class="section-eyebrow reveal">
-        <span class="num">04</span>
         <h2 class="section-title mb-0">skills/</h2>
       </div>
       <p class="section-lede mb-4 reveal">Tecnologías y herramientas con las que trabajo a diario.</p>
 
-      <div class="skills-grid-outer">
-        <div class="win reveal">
-          <div class="win-bar">
-            <span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span>
-            <span class="win-name">frontend/</span>
-          </div>
+      <div class="skills-groups">
+        <div class="reveal">
+          <h3 class="skills-title">frontend</h3>
           <div class="skills-grid">
             <a href="https://developer.mozilla.org/es/docs/Web/HTML" class="skill-tile" target="_blank" rel="noopener noreferrer">
               <img src="img/icons/HTML.svg" alt="HTML" width="28" height="28" loading="lazy" /><span>HTML</span>
@@ -924,11 +805,8 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con <spa
           </div>
         </div>
 
-        <div class="win reveal">
-          <div class="win-bar">
-            <span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span>
-            <span class="win-name">backend/</span>
-          </div>
+        <div class="reveal">
+          <h3 class="skills-title">backend</h3>
           <div class="skills-grid">
             <a href="https://nodejs.org/" class="skill-tile" target="_blank" rel="noopener noreferrer">
               <img src="img/icons/NodeJS-Dark.svg" alt="Node.js" width="28" height="28" loading="lazy" /><span>Node.js</span>
@@ -951,11 +829,8 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con <spa
           </div>
         </div>
 
-        <div class="win reveal">
-          <div class="win-bar">
-            <span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span>
-            <span class="win-name">bbdd/</span>
-          </div>
+        <div class="reveal">
+          <h3 class="skills-title">bases de datos</h3>
           <div class="skills-grid">
             <a href="https://mysql.com/" class="skill-tile" target="_blank" rel="noopener noreferrer">
               <img src="img/icons/MySQL-Dark.svg" alt="MySQL" width="28" height="28" loading="lazy" /><span>MySQL</span>
@@ -969,11 +844,8 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con <spa
           </div>
         </div>
 
-        <div class="win reveal">
-          <div class="win-bar">
-            <span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span>
-            <span class="win-name">herramientas/</span>
-          </div>
+        <div class="reveal">
+          <h3 class="skills-title">herramientas</h3>
           <div class="skills-grid">
             <a href="https://git-scm.com/" class="skill-tile" target="_blank" rel="noopener noreferrer">
               <img src="img/icons/Git.svg" alt="Git" width="28" height="28" loading="lazy" /><span>Git</span>
@@ -986,6 +858,131 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con <spa
             </a>
           </div>
         </div>
+      </div>
+
+      <h3 class="skills-title ia-titulo reveal">inteligencia artificial</h3>
+      <div class="ia-cast reveal">
+        <a href="https://claude.com/claude-code" class="tarjeta ia-card" target="_blank" rel="noopener noreferrer">
+          <svg class="ia-pj pj-claude" viewBox="0 0 32 24" shape-rendering="crispEdges" aria-hidden="true"><g class="anda"><g class="pata a"><path fill="#d97757" d="M8 20h2v1h-2zM18 20h2v1h-2zM8 21h2v1h-2zM18 21h2v1h-2zM8 22h2v1h-2zM18 22h2v1h-2z"/></g><g class="pata b"><path fill="#d97757" d="M12 20h2v1h-2zM22 20h2v1h-2zM12 21h2v1h-2zM22 21h2v1h-2zM12 22h2v1h-2zM22 22h2v1h-2z"/></g><g class="cuerpo"><g class=""><path fill="#d97757" d="M7 9h18v1h-18zM7 10h18v1h-18zM7 11h18v1h-18zM7 12h18v1h-18zM7 13h18v1h-18zM7 14h18v1h-18zM7 15h18v1h-18zM7 16h18v1h-18zM7 17h18v1h-18zM7 18h18v1h-18zM7 19h18v1h-18zM7 20h18v1h-18z"/></g><g class="brazo i"><path fill="#d97757" d="M4 14h3v1h-3zM4 15h3v1h-3zM4 16h3v1h-3z"/></g><g class="brazo d"><path fill="#d97757" d="M25 14h3v1h-3zM25 15h3v1h-3zM25 16h3v1h-3z"/></g><g class="ojos"><path fill="#1a1a1a" d="M10 12h2v1h-2zM20 12h2v1h-2zM10 13h2v1h-2zM20 13h2v1h-2zM10 14h2v1h-2zM20 14h2v1h-2zM10 15h2v1h-2zM20 15h2v1h-2z"/></g></g></g></svg>
+          <span class="ia-texto"><strong>Claude Code</strong><span>Mi agente en la terminal, con skills, subagentes, hooks y MCP.</span></span>
+        </a>
+        <a href="https://openai.com/codex/" class="tarjeta ia-card" target="_blank" rel="noopener noreferrer">
+          <svg class="ia-pj pj-codex" viewBox="0 0 32 24" shape-rendering="crispEdges" aria-hidden="true"><svg x="4" width="24" height="24" viewBox="0 0 48 48"><g class="giro g1"><path fill="#b1a7ff" d="M16 1h4v1h-4zM14 2h9v1h-9zM13 3h11v1h-11zM32 3h3v1h-3zM12 4h13v1h-13zM29 4h9v1h-9z"/><path fill="#a5a6ff" d="M11 5h15v1h-15zM28 5h11v1h-11zM10 6h16v1h-16zM27 6h13v1h-13zM10 7h31v1h-31zM10 8h31v1h-31zM10 9h32v1h-32z"/><path fill="#97a3ff" d="M10 10h32v1h-32zM10 11h32v1h-32zM10 12h32v1h-32zM7 13h35v1h-35zM4 14h38v1h-38z"/><path fill="#889fff" d="M3 15h38v1h-38zM2 16h39v1h-39zM2 17h39v1h-39zM1 18h42v1h-42zM1 19h44v1h-44z"/><path fill="#7a9dff" d="M0 20h46v1h-46zM0 21h46v1h-46zM0 22h47v1h-47zM0 23h47v1h-47z"/><path fill="#6d8aff" d="M1 24h47v1h-47zM1 25h47v1h-47zM2 26h46v1h-46zM2 27h46v1h-46zM3 28h44v1h-44z"/><path fill="#6078ff" d="M5 29h42v1h-42zM7 30h39v1h-39zM7 31h39v1h-39zM7 32h38v1h-38zM6 33h38v1h-38z"/><path fill="#5465ff" d="M6 34h35v1h-35zM6 35h32v1h-32zM6 36h32v1h-32zM6 37h32v1h-32zM6 38h32v1h-32z"/><path fill="#4653ff" d="M7 39h31v1h-31zM7 40h31v1h-31zM8 41h13v1h-13zM22 41h16v1h-16zM9 42h11v1h-11zM22 42h15v1h-15zM10 43h9v1h-9zM23 43h13v1h-13z"/><path fill="#3941ff" d="M13 44h3v1h-3zM24 44h11v1h-11zM25 45h9v1h-9zM28 46h4v1h-4z"/></g><g class="giro g2"><path fill="#b1a7ff" d="M20 0h4v1h-4zM18 1h9v1h-9zM16 2h12v1h-12zM15 3h14v1h-14zM15 4h15v1h-15z"/><path fill="#a5a6ff" d="M14 5h16v1h-16zM14 6h17v1h-17zM34 6h4v1h-4zM14 7h27v1h-27zM13 8h29v1h-29zM9 9h3v1h-3zM13 9h30v1h-30z"/><path fill="#97a3ff" d="M6 10h38v1h-38zM4 11h40v1h-40zM3 12h41v1h-41zM3 13h42v1h-42zM2 14h43v1h-43z"/><path fill="#889fff" d="M2 15h43v1h-43zM2 16h43v1h-43zM1 17h43v1h-43zM1 18h43v1h-43zM1 19h43v1h-43z"/><path fill="#7a9dff" d="M2 20h41v1h-41zM2 21h40v1h-40zM3 22h40v1h-40zM3 23h41v1h-41z"/><path fill="#6d8aff" d="M4 24h41v1h-41zM5 25h40v1h-40zM6 26h40v1h-40zM5 27h41v1h-41zM4 28h43v1h-43z"/><path fill="#6078ff" d="M4 29h43v1h-43zM4 30h43v1h-43zM3 31h43v1h-43zM3 32h43v1h-43zM3 33h43v1h-43z"/><path fill="#5465ff" d="M3 34h42v1h-42zM4 35h41v1h-41zM4 36h40v1h-40zM4 37h38v1h-38zM5 38h30v1h-30zM36 38h3v1h-3z"/><path fill="#4653ff" d="M6 39h29v1h-29zM7 40h27v1h-27zM10 41h4v1h-4zM17 41h17v1h-17zM18 42h16v1h-16zM18 43h15v1h-15z"/><path fill="#3941ff" d="M19 44h14v1h-14zM20 45h12v1h-12zM21 46h9v1h-9zM24 47h4v1h-4z"/></g><g class="giro g3"><path fill="#b1a7ff" d="M24 0h4v1h-4zM22 1h8v1h-8zM20 2h12v1h-12zM19 3h14v1h-14zM19 4h15v1h-15z"/><path fill="#a5a6ff" d="M18 5h16v1h-16zM9 6h6v1h-6zM18 6h16v1h-16zM7 7h28v1h-28zM6 8h29v1h-29zM5 9h30v1h-30z"/><path fill="#97a3ff" d="M4 10h38v1h-38zM4 11h39v1h-39zM4 12h40v1h-40zM3 13h42v1h-42zM3 14h43v1h-43z"/><path fill="#889fff" d="M3 15h43v1h-43zM4 16h43v1h-43zM4 17h43v1h-43zM4 18h43v1h-43zM5 19h42v1h-42z"/><path fill="#7a9dff" d="M6 20h40v1h-40zM7 21h39v1h-39zM5 22h41v1h-41zM4 23h41v1h-41z"/><path fill="#6d8aff" d="M3 24h41v1h-41zM2 25h41v1h-41zM2 26h39v1h-39zM2 27h40v1h-40zM1 28h42v1h-42z"/><path fill="#6078ff" d="M1 29h43v1h-43zM1 30h43v1h-43zM1 31h43v1h-43zM2 32h43v1h-43zM2 33h43v1h-43z"/><path fill="#5465ff" d="M3 34h42v1h-42zM4 35h40v1h-40zM5 36h39v1h-39zM6 37h38v1h-38zM13 38h30v1h-30z"/><path fill="#4653ff" d="M13 39h29v1h-29zM13 40h28v1h-28zM14 41h16v1h-16zM33 41h6v1h-6zM14 42h16v1h-16zM14 43h15v1h-15z"/><path fill="#3941ff" d="M15 44h14v1h-14zM16 45h12v1h-12zM18 46h8v1h-8zM20 47h4v1h-4z"/></g><g class="giro g4"><path fill="#b1a7ff" d="M28 1h3v1h-3zM26 2h8v1h-8zM13 3h4v1h-4zM24 3h12v1h-12zM10 4h10v1h-10zM23 4h14v1h-14z"/><path fill="#a5a6ff" d="M9 5h12v1h-12zM22 5h15v1h-15zM8 6h30v1h-30zM7 7h31v1h-31zM7 8h31v1h-31zM7 9h32v1h-32z"/><path fill="#97a3ff" d="M6 10h33v1h-33zM6 11h33v1h-33zM6 12h32v1h-32zM6 13h34v1h-34zM7 14h36v1h-36z"/><path fill="#889fff" d="M7 15h38v1h-38zM7 16h39v1h-39zM6 17h40v1h-40zM4 18h43v1h-43zM3 19h44v1h-44z"/><path fill="#7a9dff" d="M2 20h46v1h-46zM1 21h47v1h-47zM1 22h47v1h-47zM1 23h47v1h-47z"/><path fill="#6d8aff" d="M0 24h47v1h-47zM0 25h47v1h-47zM0 26h47v1h-47zM0 27h46v1h-46zM1 28h44v1h-44z"/><path fill="#6078ff" d="M1 29h43v1h-43zM2 30h40v1h-40zM2 31h39v1h-39zM3 32h38v1h-38zM5 33h36v1h-36z"/><path fill="#5465ff" d="M8 34h34v1h-34zM10 35h32v1h-32zM9 36h33v1h-33zM9 37h33v1h-33zM9 38h32v1h-32z"/><path fill="#4653ff" d="M10 39h31v1h-31zM10 40h31v1h-31zM10 41h30v1h-30zM11 42h15v1h-15zM27 42h12v1h-12zM11 43h14v1h-14zM28 43h10v1h-10z"/><path fill="#3941ff" d="M12 44h12v1h-12zM31 44h4v1h-4zM14 45h8v1h-8zM17 46h3v1h-3z"/></g><g class=""><path fill="#ffffff" d="M12 16h4v1h-4zM12 17h5v1h-5zM13 18h5v1h-5zM14 19h5v1h-5zM15 20h5v1h-5zM16 21h4v1h-4zM16 22h4v1h-4zM15 23h5v1h-5zM14 24h5v1h-5zM13 25h5v1h-5zM12 26h5v1h-5zM12 27h4v1h-4z"/></g><g class="cursor"><path fill="#ffffff" d="M25 25h11v1h-11zM25 26h11v1h-11zM25 27h11v1h-11z"/></g></svg></svg>
+          <span class="ia-texto"><strong>Codex</strong><span>El agente de OpenAI, en la terminal y en su aplicación.</span></span>
+        </a>
+        <a href="https://opencode.ai/" class="tarjeta ia-card" target="_blank" rel="noopener noreferrer">
+          <svg class="ia-pj pj-opencode" viewBox="0 0 32 24" shape-rendering="crispEdges" aria-hidden="true"><g class=""><path fill="var(--text-strong)" d="M8 3h16v1h-16zM8 4h16v1h-16zM8 5h16v1h-16zM8 6h16v1h-16zM8 7h4v1h-4zM20 7h4v1h-4zM8 8h4v1h-4zM20 8h4v1h-4zM8 9h4v1h-4zM20 9h4v1h-4zM8 10h4v1h-4zM20 10h4v1h-4zM8 11h4v1h-4zM20 11h4v1h-4zM8 12h4v1h-4zM20 12h4v1h-4zM8 13h4v1h-4zM20 13h4v1h-4zM8 14h4v1h-4zM20 14h4v1h-4zM8 15h4v1h-4zM20 15h4v1h-4zM8 16h4v1h-4zM20 16h4v1h-4zM8 17h4v1h-4zM20 17h4v1h-4zM8 18h4v1h-4zM20 18h4v1h-4zM8 19h16v1h-16zM8 20h16v1h-16zM8 21h16v1h-16zM8 22h16v1h-16z"/></g><g class="relleno"><path fill="var(--text-faint)" d="M12 11h8v1h-8zM12 12h8v1h-8zM12 13h8v1h-8zM12 14h8v1h-8zM12 15h8v1h-8zM12 16h8v1h-8zM12 17h8v1h-8zM12 18h8v1h-8z"/></g></svg>
+          <span class="ia-texto"><strong>OpenCode</strong><span>Agente de código abierto que funciona con el modelo que elija.</span></span>
+        </a>
+        <a href="https://openrouter.ai/" class="tarjeta ia-card" target="_blank" rel="noopener noreferrer">
+          <svg class="ia-pj pj-openrouter" viewBox="0 0 32 24" shape-rendering="crispEdges" aria-hidden="true"><g class="via"><path fill="var(--text-faint)" d="M18 5h8v1h-8zM17 6h1v1h-1zM16 7h1v1h-1zM15 8h1v1h-1zM15 9h1v1h-1zM15 10h1v1h-1zM15 11h1v1h-1zM13 12h15v1h-15zM15 13h1v1h-1zM15 14h1v1h-1zM15 15h1v1h-1zM15 16h1v1h-1zM16 17h1v1h-1zM17 18h1v1h-1zM18 19h8v1h-8z"/></g><g class=""><path fill="#6d72f6" d="M3 7h10v1h-10zM2 8h12v1h-12zM2 9h12v1h-12zM2 10h12v1h-12zM2 11h12v1h-12zM2 12h12v1h-12zM2 13h12v1h-12zM2 14h12v1h-12zM2 15h12v1h-12zM3 16h10v1h-10z"/></g><g class="ojos"><path fill="#ffffff" d="M5 10h2v1h-2zM9 10h2v1h-2zM5 11h2v1h-2zM9 11h2v1h-2zM5 12h2v1h-2zM9 12h2v1h-2z"/></g><g class="nodo n1"><path fill="#d97757" d="M27 3h2v1h-2zM26 4h4v1h-4zM26 5h4v1h-4zM27 6h2v1h-2z"/></g><g class="nodo n2"><path fill="#4fb286" d="M28 10h2v1h-2zM27 11h4v1h-4zM27 12h4v1h-4zM28 13h2v1h-2z"/></g><g class="nodo n3"><path fill="#5aa9e6" d="M27 17h2v1h-2zM26 18h4v1h-4zM26 19h4v1h-4zM27 20h2v1h-2z"/></g><rect class="paquete p1" x="13" y="11" width="2" height="2" fill="#ffffff"/><rect class="paquete p2" x="13" y="11" width="2" height="2" fill="#ffffff"/><rect class="paquete p3" x="13" y="11" width="2" height="2" fill="#ffffff"/></svg>
+          <span class="ia-texto"><strong>OpenRouter</strong><span>Un solo acceso a muchos modelos, para usar el que toca en cada tarea.</span></span>
+        </a>
+        <a href="https://herdr.dev/" class="tarjeta ia-card" target="_blank" rel="noopener noreferrer">
+          <svg class="ia-pj pj-herdr" viewBox="0 0 32 24" shape-rendering="crispEdges" aria-hidden="true"><g class="pata a"><path fill="#4b4e57" d="M12 18h2v1h-2zM22 18h2v1h-2zM12 19h2v1h-2zM22 19h2v1h-2zM12 20h2v1h-2zM22 20h2v1h-2zM12 21h2v1h-2zM22 21h2v1h-2zM12 22h2v1h-2zM22 22h2v1h-2z"/></g><g class="pata b"><path fill="#4b4e57" d="M15 18h2v1h-2zM25 18h2v1h-2zM15 19h2v1h-2zM25 19h2v1h-2zM15 20h2v1h-2zM25 20h2v1h-2zM15 21h2v1h-2zM25 21h2v1h-2zM15 22h2v1h-2zM25 22h2v1h-2z"/></g><g class="cuerpo"><g class=""><path fill="var(--lana)" d="M13 8h13v1h-13zM11 9h16v1h-16zM10 10h18v1h-18zM10 11h19v1h-19zM10 12h19v1h-19zM10 13h18v1h-18zM10 14h18v1h-18zM11 15h16v1h-16zM13 16h12v1h-12z"/><path fill="var(--lana-2)" d="M10 15h1v1h-1zM27 15h1v1h-1zM11 16h2v1h-2zM25 16h2v1h-2zM13 17h12v1h-12zM14 18h10v1h-10z"/></g><g class="cabeza"><g class=""><path fill="#4b4e57" d="M5 6h6v1h-6zM4 7h9v1h-9zM3 8h10v1h-10zM2 9h10v1h-10zM2 10h10v1h-10zM2 11h10v1h-10zM2 12h8v1h-8zM3 13h5v1h-5z"/></g><g class=""><path fill="#e8912a" d="M8 3h6v1h-6zM7 4h8v1h-8zM6 5h2v1h-2zM14 5h2v1h-2zM6 6h1v1h-1zM14 6h2v1h-2zM10 7h2v1h-2zM14 7h2v1h-2zM9 8h2v1h-2zM14 8h2v1h-2zM9 9h2v1h-2zM13 9h2v1h-2zM10 10h4v1h-4z"/><path fill="#a9621a" d="M8 5h2v1h-2zM12 5h2v1h-2zM7 6h1v1h-1zM11 9h1v1h-1zM15 9h1v1h-1zM14 10h1v1h-1zM11 11h3v1h-3z"/></g><g class="ojos"><path fill="#ffffff" d="M4 9h2v1h-2zM4 10h2v1h-2z"/></g></g></g></svg>
+          <span class="ia-texto"><strong>Herdr</strong><span>Varios agentes trabajando a la vez, con el estado de cada uno a la vista.</span></span>
+        </a>
+      </div>
+
+      <div class="skills-groups ia-grupos">
+        <div class="reveal">
+          <h3 class="skills-title">cómo trabajo con ia</h3>
+          <ul class="tarjetas">
+            <li class="tarjeta">
+              <?= icono('enchufe') ?>
+              <div>
+                <h4>MCP</h4>
+                <p>Conecto los agentes a Blender o Playwright y programo mis propios servidores.</p>
+              </div>
+            </li>
+            <li class="tarjeta">
+              <?= icono('documento') ?>
+              <div>
+                <h4>Skills a medida</h4>
+                <p>Convierto tareas repetidas en procedimientos que el agente sigue siempre igual.</p>
+              </div>
+            </li>
+            <li class="tarjeta">
+              <?= icono('equipo') ?>
+              <div>
+                <h4>Subagentes y hooks</h4>
+                <p>Reparto el trabajo entre varios agentes y lanzo acciones automáticas.</p>
+              </div>
+            </li>
+            <li class="tarjeta">
+              <?= icono('ahorro') ?>
+              <div>
+                <h4>Ahorro de tokens</h4>
+                <p>El modelo justo para cada tarea, contexto limpio y caché de prompts.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="reveal">
+          <h3 class="skills-title">qué he automatizado</h3>
+          <ul class="tarjetas">
+            <li class="tarjeta">
+              <?= icono('edificio') ?>
+              <div>
+                <h4>Procesos de empresa</h4>
+                <p>Herramientas con Python e IA que quitan trabajo manual al equipo en NTT DATA.</p>
+              </div>
+            </li>
+            <li class="tarjeta">
+              <?= icono('lupa') ?>
+              <div>
+                <h4>Búsqueda de empleo</h4>
+                <p>Una CLI que reúne ofertas cada día, las filtra y elige las que encajan.</p>
+              </div>
+            </li>
+            <li class="tarjeta">
+              <?= icono('mensaje') ?>
+              <div>
+                <h4>Contenido en LinkedIn</h4>
+                <p>Skills para planificar la semana, redactar publicaciones y responder.</p>
+              </div>
+            </li>
+            <li class="tarjeta">
+              <?= icono('cubo') ?>
+              <div>
+                <h4>Modelos 3D</h4>
+                <p>Creo y modifico modelos en Blender dando instrucciones al agente.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- CERTIFICADOS -->
+    <section class="section-py" id="certificados">
+      <div class="section-eyebrow reveal">
+        <h2 class="section-title mb-0">certificados/</h2>
+      </div>
+      <p class="section-lede mb-4 reveal">Formación complementaria en IA, ingeniería de datos y desarrollo full-stack.</p>
+
+      <div class="certs-grid reveal">
+        <button type="button" class="cert-tile" data-cert-index="0" data-bs-toggle="modal" data-bs-target="#certModal" data-cert-full="img/certs/AI-gen.png" data-cert-full-alt="Certificado de IA Generativa y su impacto en el negocio" aria-label="Ver certificado ampliado: IA Generativa y su impacto en el negocio">
+          <img src="img/certs/AI-gen-sm.png" srcset="img/certs/AI-gen-sm-260.png 260w, img/certs/AI-gen-sm.png 440w" sizes="(min-width: 768px) 220px, 45vw" alt="Certificado de IA Generativa y su impacto en el negocio" width="440" height="339" loading="lazy" />
+          <span class="cert-tile-caption">IA Generativa</span>
+        </button>
+        <button type="button" class="cert-tile" data-cert-index="1" data-bs-toggle="modal" data-bs-target="#certModal" data-cert-full="img/certs/udemy_JS.jpg" data-cert-full-alt="Certificado de JavaScript en Udemy" aria-label="Ver certificado ampliado: JavaScript · Udemy">
+          <img src="img/certs/udemy_JS_sm.png" srcset="img/certs/udemy_JS_sm-260.png 260w, img/certs/udemy_JS_sm.png 440w" sizes="(min-width: 768px) 220px, 45vw" alt="Certificado de JavaScript en Udemy" width="440" height="339" loading="lazy" />
+          <span class="cert-tile-caption">JavaScript &middot; Udemy</span>
+        </button>
+        <button type="button" class="cert-tile" data-cert-index="2" data-bs-toggle="modal" data-bs-target="#certModal" data-cert-full="img/certs/full-stack-eng.png" data-cert-full-alt="Certificado de Full-Stack Engineer" aria-label="Ver certificado ampliado: Full-Stack Engineer">
+          <img src="img/certs/full-stack-sm.png" srcset="img/certs/full-stack-sm-260.png 260w, img/certs/full-stack-sm.png 440w" sizes="(min-width: 768px) 220px, 45vw" alt="Certificado de Full-Stack Engineer" width="440" height="339" loading="lazy" />
+          <span class="cert-tile-caption">Full-Stack Engineer</span>
+        </button>
+        <button type="button" class="cert-tile" data-cert-index="3" data-bs-toggle="modal" data-bs-target="#certModal" data-cert-full="img/certs/data-eng.png" data-cert-full-alt="Certificado de Data Engineer" aria-label="Ver certificado ampliado: Data Engineer">
+          <img src="img/certs/data-eng-sm.png" srcset="img/certs/data-eng-sm-260.png 260w, img/certs/data-eng-sm.png 440w" sizes="(min-width: 768px) 220px, 45vw" alt="Certificado de Data Engineer" width="440" height="339" loading="lazy" />
+          <span class="cert-tile-caption">Data Engineer</span>
+        </button>
+        <button type="button" class="cert-tile" data-cert-index="4" data-bs-toggle="modal" data-bs-target="#certModal" data-cert-full="img/certs/claude.png" data-cert-full-alt="Certificado de Claude Code in Action" aria-label="Ver certificado ampliado: Claude Code in Action">
+          <img src="img/certs/claude-sm.png" srcset="img/certs/claude-sm-260.png 260w, img/certs/claude-sm.png 440w" sizes="(min-width: 768px) 220px, 45vw" alt="Certificado de Claude Code in Action" width="440" height="339" loading="lazy" />
+          <span class="cert-tile-caption">Claude Code in Action</span>
+        </button>
       </div>
     </section>
   </div>
@@ -1005,154 +1002,86 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con <spa
     </div>
   </div>
 
-  <!--  SERVICIOS  -->
-  <div class="container" id="servicios">
-    <section class="section-py">
-      <div class="section-eyebrow reveal">
-        <span class="num">05</span>
-        <h2 class="section-title mb-0">servicios/</h2>
-      </div>
-      <p class="section-lede mb-4 reveal">Desarrollador web freelance en Murcia, disponible para proyectos en toda España. Esto es lo que puedo hacer por tu negocio.</p>
-
-      <div class="services-grid">
-        <div class="service-item reveal">
-          <article class="service">
-            <div class="service-head">
-              <span class="service-index mono" aria-hidden="true">01</span>
-              <h3 class="service-title">Diseño y desarrollo web a medida</h3>
-              <p class="service-for">Para negocios que necesitan una web propia, rápida y que se encuentre en Google.</p>
-            </div>
-            <div class="service-detail">
-              <ul class="timeline-list service-list">
-                <li>Diseño y desarrollo <strong>a medida, sin CMS ni plantillas</strong>.</li>
-                <li>Adaptada a móvil, con tema claro y oscuro.</li>
-                <li><strong>SEO técnico</strong> desde el primer día: metadatos, datos estructurados y velocidad de carga.</li>
-              </ul>
-              <div class="project-tags service-tags">
-                <span class="tag">HTML</span>
-                <span class="tag">CSS</span>
-                <span class="tag">JavaScript</span>
-                <span class="tag">PHP</span>
-              </div>
-              <a href="#contact" class="cmd-link service-cta" data-asunto="Presupuesto · Web a medida">$ pedir_presupuesto</a>
-            </div>
-          </article>
-        </div>
-
-        <div class="service-item reveal">
-          <article class="service">
-            <div class="service-head">
-              <span class="service-index mono" aria-hidden="true">02</span>
-              <h3 class="service-title">Aplicaciones web a medida</h3>
-              <p class="service-for">Para quien lleva su negocio en hojas de cálculo y necesita algo que no se descuadre.</p>
-            </div>
-            <div class="service-detail">
-              <ul class="timeline-list service-list">
-                <li>Panel de gestión con <strong>usuarios, roles y permisos</strong>.</li>
-                <li>Base de datos propia e histórico auditable de cada movimiento.</li>
-                <li><strong>API REST documentada</strong>, con tests y desplegada en tu servidor.</li>
-              </ul>
-              <div class="project-tags service-tags">
-                <span class="tag">Java</span>
-                <span class="tag">Spring Boot</span>
-                <span class="tag">Angular</span>
-                <span class="tag">PostgreSQL</span>
-              </div>
-              <a href="#contact" class="cmd-link service-cta" data-asunto="Presupuesto · Aplicación a medida">$ pedir_presupuesto</a>
-            </div>
-          </article>
-        </div>
-
-        <div class="service-item reveal">
-          <article class="service">
-            <div class="service-head">
-              <span class="service-index mono" aria-hidden="true">03</span>
-              <h3 class="service-title">Mantenimiento y optimización web</h3>
-              <p class="service-for">Para webs que ya existen: si va lenta, no aparece en Google o hay algo roto.</p>
-            </div>
-            <div class="service-detail">
-              <ul class="timeline-list service-list">
-                <li>Auditoría de <strong>rendimiento, SEO y accesibilidad</strong>.</li>
-                <li>Corrección de errores y cambios sobre lo que ya tienes.</li>
-                <li>Actualizaciones, copias de seguridad e informe de cada intervención.</li>
-              </ul>
-              <div class="project-tags service-tags">
-                <span class="tag">Auditoría</span>
-                <span class="tag">SEO</span>
-                <span class="tag">Rendimiento</span>
-              </div>
-              <a href="#contact" class="cmd-link service-cta" data-asunto="Presupuesto · Mantenimiento y optimización">$ pedir_presupuesto</a>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-  </div>
-
   <!--  CONTACTO  -->
   <div class="container mb-5" id="contact">
-    <section class="section-py">
-      <div class="section-eyebrow reveal">
-        <span class="num">06</span>
-        <h2 class="section-title mb-0">contacto/</h2>
+    <section class="section-py contact-grid">
+      <div>
+        <div class="section-eyebrow reveal">
+          <h2 class="section-title mb-0">contacto/</h2>
+        </div>
+        <p class="section-lede reveal">Escríbeme y te respondo lo antes posible.</p>
+        <ul class="contact-motivos reveal">
+          <li>
+            <?= icono('equipo') ?>
+            <div>
+              <h3>Para tu equipo</h3>
+              <p>¿Buscas desarrollador? Cuéntame cómo es el puesto.</p>
+            </div>
+          </li>
+          <li>
+            <?= icono('ventana') ?>
+            <div>
+              <h3>Para tu proyecto</h3>
+              <p>Hago webs y aplicaciones a medida.</p>
+              <a href="/servicios/">mira mis servicios</a>
+            </div>
+          </li>
+        </ul>
       </div>
-      <p class="section-lede mb-4 reveal">¿Tienes un proyecto en mente? Escríbeme y te respondo lo antes posible.</p>
 
-      <?php if ($mensaje_enviado): ?>
-        <div class="contact-window mb-4">
-          <div class="alert alert-success alert-dismissible fade show mb-0" role="alert">
-            <strong>¡Mensaje enviado!</strong> Gracias por contactarme. Me pondré en contacto contigo pronto.
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      <div>
+        <?php if ($mensaje_enviado): ?>
+          <div class="contact-window mb-4">
+            <div class="alert alert-success alert-dismissible fade show mb-0" role="alert">
+              <strong>¡Mensaje enviado!</strong> Gracias por contactarme. Me pondré en contacto contigo pronto.
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
           </div>
-        </div>
-      <?php elseif (!empty($error_mensaje)): ?>
-        <div class="contact-window mb-4">
-          <div class="alert alert-danger alert-dismissible fade show mb-0" role="alert">
-            <strong>Error:</strong> <?php echo htmlspecialchars($error_mensaje); ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <?php elseif (!empty($error_mensaje)): ?>
+          <div class="contact-window mb-4">
+            <div class="alert alert-danger alert-dismissible fade show mb-0" role="alert">
+              <strong>Error:</strong> <?php echo htmlspecialchars($error_mensaje); ?>
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
           </div>
-        </div>
-      <?php endif; ?>
-      <?php if (!$mensaje_enviado): ?>
-        <form method="POST" action="#contact" class="win contact-window reveal">
-          <div class="win-bar">
-            <span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span>
-            <span class="win-name">contacto.form</span>
-          </div>
-          <div class="field-group">
-            <input type="text" name="website" id="website" style="position: absolute; left: -9999px" tabindex="-1" autocomplete="off" aria-hidden="true" />
-            <div class="field-row">
-              <div>
-                <label class="field-label" for="nombre">nombre</label>
-                <input type="text" class="field" name="nombre" id="nombre" value="<?php echo $nombre; ?>" required />
+        <?php endif; ?>
+        <?php if (!$mensaje_enviado): ?>
+          <form method="POST" action="#contact" class="panel contact-window reveal">
+            <div class="field-group">
+              <input type="text" name="website" id="website" style="position: absolute; left: -9999px" tabindex="-1" autocomplete="off" aria-hidden="true" />
+              <div class="field-row">
+                <div>
+                  <label class="field-label" for="nombre">nombre</label>
+                  <input type="text" class="field" name="nombre" id="nombre" value="<?php echo $nombre; ?>" required />
+                </div>
+                <div>
+                  <label class="field-label" for="apellidos">apellidos</label>
+                  <input type="text" class="field" name="apellidos" id="apellidos" value="<?php echo $apellidos; ?>" required />
+                </div>
               </div>
-              <div>
-                <label class="field-label" for="apellidos">apellidos</label>
-                <input type="text" class="field" name="apellidos" id="apellidos" value="<?php echo $apellidos; ?>" required />
+              <div class="mb-3">
+                <label class="field-label" for="email">email</label>
+                <input type="email" class="field" name="email" id="email" value="<?php echo $email; ?>" required />
               </div>
+              <div class="mb-3">
+                <label class="field-label" for="asunto">asunto</label>
+                <input type="text" class="field" name="asunto" id="asunto" value="<?php echo $asunto; ?>" required />
+              </div>
+              <div class="mb-4">
+                <label class="field-label" for="mensaje">mensaje</label>
+                <textarea class="field" id="mensaje" name="mensaje" rows="5" style="height: 150px" required><?php echo $mensaje; ?></textarea>
+              </div>
+              <?php if ($turnstileActivo): ?>
+                <div class="mb-4" id="turnstile" data-sitekey="<?php echo htmlspecialchars($turnstileSiteKey); ?>"></div>
+                <noscript>
+                  <p>El captcha necesita JavaScript. Si lo tienes desactivado, escríbeme a <a href="mailto:alvaromartinezdev@gmail.com">alvaromartinezdev@gmail.com</a>.</p>
+                </noscript>
+              <?php endif; ?>
+              <button type="submit" class="btn boton w-100">enviar</button>
             </div>
-            <div class="mb-3">
-              <label class="field-label" for="email">email</label>
-              <input type="email" class="field" name="email" id="email" value="<?php echo $email; ?>" required />
-            </div>
-            <div class="mb-3">
-              <label class="field-label" for="asunto">asunto</label>
-              <input type="text" class="field" name="asunto" id="asunto" value="<?php echo $asunto; ?>" required />
-            </div>
-            <div class="mb-4">
-              <label class="field-label" for="mensaje">mensaje</label>
-              <textarea class="field" id="mensaje" name="mensaje" rows="5" style="height: 150px" required><?php echo $mensaje; ?></textarea>
-            </div>
-            <?php if ($turnstileActivo): ?>
-              <div class="mb-4" id="turnstile" data-sitekey="<?php echo htmlspecialchars($turnstileSiteKey); ?>"></div>
-              <noscript>
-                <p>El captcha necesita JavaScript. Si lo tienes desactivado, escríbeme a <a href="mailto:alvaromartinezdev@gmail.com">alvaromartinezdev@gmail.com</a>.</p>
-              </noscript>
-            <?php endif; ?>
-            <button type="submit" class="btn boton w-100">→ enviar</button>
-          </div>
-        </form>
-      <?php endif; ?>
+          </form>
+        <?php endif; ?>
+      </div>
     </section>
   </div>
   </main>
@@ -1178,6 +1107,7 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con <spa
           </a>
         </nav>
         <nav class="legal-links d-flex gap-3 mb-2" aria-label="Legal">
+          <a href="/servicios/">servicios</a>
           <a href="/privacidad">privacy · privacidad</a>
           <a href="/terminos">terms · términos</a>
         </nav>
@@ -1198,13 +1128,10 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con <spa
   <script src="assets/js/scrollspy.js" defer></script>
   <script src="assets/js/scrollReveal.js" defer></script>
   <script src="assets/js/heroReveal.js" defer></script>
-  <script src="assets/js/certsMarquee.js" defer></script>
-  <script src="assets/js/certModal.js" defer></script>
-  <script src="assets/js/scrollProgress.js" defer></script>
+  <script src="assets/js/heroMar.js?v=20261226z" defer></script>
   <script src="assets/js/timelineProgress.js" defer></script>
-  <script src="assets/js/mouseSpotlight.js" defer></script>
-  <script src="assets/js/textScramble.js" defer></script>
-  <script src="assets/js/servicioAsunto.js" defer></script>
+  <script src="assets/js/certModal.js?v=20261226z" defer></script>
+  <script src="assets/js/servicioAsunto.js?v=20261226z" defer></script>
   <?php if ($turnstileActivo && !$mensaje_enviado): ?>
     <script src="assets/js/turnstile.js" defer></script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=iniciarTurnstile" defer></script>
