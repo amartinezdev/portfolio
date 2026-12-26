@@ -25,19 +25,21 @@ require __DIR__ . '/../includes/cabecera.php';
       <h2 class="page-subtitle">quién más interviene</h2>
       <ul>
         <li><strong>El alojamiento de la web:</strong> envía el correo y registra datos técnicos de las visitas, como la dirección IP.</li>
-        <li><strong>Google:</strong> recibo los mensajes en Gmail, y Google Analytics y Tag Manager cuentan las visitas de la portada. La herramienta Knit3D también carga de Google sus tipografías.</li>
+        <li><strong>Google:</strong> recibo los mensajes en Gmail, y, solo si lo aceptas, Google Analytics y Tag Manager cuentan las visitas de la portada. La herramienta Knit3D también carga de Google sus tipografías.</li>
         <li><strong>Cloudflare:</strong> su captcha (Turnstile) analiza datos técnicos de tu navegador para distinguir personas de bots. Lo uso por mi interés legítimo en evitar el spam.</li>
         <li><strong>jsDelivr:</strong> sirve parte del código de la página, así que recibe tu dirección IP al cargarla.</li>
       </ul>
       <p>Algunos de estos servicios pueden tratar datos fuera de la Unión Europea. Google y Cloudflare están adheridos al Marco de Privacidad de Datos entre la UE y Estados Unidos.</p>
 
-      <h2 class="page-subtitle">cookies y almacenamiento</h2>
+      <h2 class="page-subtitle" id="cookies">cookies y almacenamiento</h2>
       <ul>
         <li><strong>PHPSESSID:</strong> hace funcionar el formulario y limita los envíos repetidos. Se borra al cerrar el navegador.</li>
-        <li><strong>_ga y _ga_…:</strong> son de Google Analytics y sirven para contar visitas. Duran hasta dos años.</li>
+        <li><strong>_ga y _ga_…:</strong> son de Google Analytics y sirven para contar visitas. Solo se usan si das tu consentimiento y duran hasta dos años.</li>
         <li><strong>theme:</strong> recuerda si prefieres el tema claro o el oscuro. Se queda en tu navegador y no se envía a nadie.</li>
+        <li><strong>cookies:</strong> recuerda durante un año si aceptaste o rechazaste Google Analytics. También se queda en tu navegador.</li>
       </ul>
-      <p>Puedes borrar o bloquear las cookies en los ajustes de tu navegador. Para que Google Analytics no te cuente, también tienes su <a href="https://tools.google.com/dlpage/gaoptout?hl=es" target="_blank" rel="noopener noreferrer">complemento de inhabilitación</a>.</p>
+      <p>Puedes cambiar de idea cuando quieras. Si las rechazas, se borran las de Google Analytics. <span data-cookies-estado></span></p>
+      <button type="button" class="btn boton" data-cookies hidden>cambiar mi elección</button>
 
       <h2 class="page-subtitle">tus derechos</h2>
       <p>Puedes pedirme que te diga qué datos tuyos tengo, que los corrija, que los borre o que te los entregue. También puedes oponerte a su uso, limitarlo o retirar tu consentimiento cuando quieras. Basta con un correo a <a href="mailto:alvaromartinezdev@gmail.com">alvaromartinezdev@gmail.com</a>.</p>
@@ -46,4 +48,5 @@ require __DIR__ . '/../includes/cabecera.php';
       <p class="page-note">Última actualización: 26 de diciembre de 2026.</p>
     </div>
   </main>
+  <script src="/assets/js/cookies.js?v=20270101c" defer></script>
 <?php require __DIR__ . '/../includes/pie.php'; ?>

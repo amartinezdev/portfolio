@@ -1441,6 +1441,41 @@ html[data-bs-theme=light] #cambiarTema .sun {
    VOLVER ARRIBA
 ----------------------
 */
+.aviso-cookies {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 1031;
+  width: min(380px, 100vw - 40px);
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-panel);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  animation: aviso-entra 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.aviso-cookies p {
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.aviso-cookies div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aviso-cookies {
+    animation: none;
+  }
+}
+
+@keyframes aviso-entra {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
 .back-to-top {
   position: fixed;
   right: 20px;
@@ -1593,6 +1628,7 @@ html[data-bs-theme=light] #cambiarTema .sun {
   margin-top: 8px;
 }
 .page-text .page-subtitle {
+  scroll-margin-top: 90px;
   margin: 44px 0 14px;
   font-size: 1.2rem;
 }

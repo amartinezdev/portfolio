@@ -203,24 +203,8 @@ require_once __DIR__ . '/includes/iconos.php';
 <html lang="es" data-bs-theme="dark">
 
 <head>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-5GK9N4DJD2"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'G-5GK9N4DJD2');
-  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <!-- Google Tag Manager -->
-  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-  })(window,document,'script','dataLayer','GTM-TGNZRFLL');</script>
-  <!-- End Google Tag Manager -->
   <title>Álvaro Martínez | Desarrollador Web Full Stack en Murcia</title>
   <meta name="description" content="Álvaro Martínez, desarrollador web Full Stack en Murcia. Proyectos reales con Java, Spring Boot, Angular y JavaScript, experiencia, CV y contacto." />
   <meta name="author" content="Álvaro Martínez" />
@@ -267,8 +251,8 @@ require_once __DIR__ . '/includes/iconos.php';
   <link rel="icon" href="img/brand/am_bw.png" type="image/png" />
   <link rel="apple-touch-icon" href="img/brand/am_bw.png" />
   <!-- Poppins y JetBrains Mono se sirven en local (assets/fonts/, @font-face en styles.scss); ya no hace falta Google Fonts. -->
-  <link rel="stylesheet" href="assets/css/style.css?v=20270101b" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20270101b" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20270101c" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20270101c" />
 
   <script type="application/ld+json">
   {
@@ -428,10 +412,6 @@ require_once __DIR__ . '/includes/iconos.php';
 </head>
 
 <body class="vh-100">
-  <!-- Google Tag Manager (noscript) -->
-  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TGNZRFLL"
-  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-  <!-- End Google Tag Manager (noscript) -->
   <svg xmlns="http://www.w3.org/2000/svg" style="display: none">
     <symbol id="icon-github" viewBox="0 0 16 16">
       <path
@@ -1153,10 +1133,11 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con Java
   <script src="assets/js/scrollspy.js" defer></script>
   <script src="assets/js/scrollReveal.js" defer></script>
   <script src="assets/js/heroReveal.js" defer></script>
-  <script src="assets/js/heroMar.js?v=20270101b" defer></script>
+  <script src="assets/js/heroMar.js?v=20270101c" defer></script>
   <script src="assets/js/timelineProgress.js" defer></script>
-  <script src="assets/js/certModal.js?v=20270101b" defer></script>
-  <script src="assets/js/servicioAsunto.js?v=20270101b" defer></script>
+  <script src="assets/js/certModal.js?v=20270101c" defer></script>
+  <script src="assets/js/servicioAsunto.js?v=20270101c" defer></script>
+  <script src="assets/js/cookies.js?v=20270101c" data-analitica defer></script>
   <?php if ($turnstileActivo && !$mensaje_enviado): ?>
     <script src="assets/js/turnstile.js" defer></script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=iniciarTurnstile" defer></script>
