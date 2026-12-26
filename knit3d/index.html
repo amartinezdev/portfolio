@@ -67,6 +67,7 @@ select{min-height:44px;border-radius:12px;border:2px solid var(--line);backgroun
 .busy #run{display:grid}.busy #knit,.busy #save{display:none}
 progress{width:100%;height:14px;accent-color:var(--red)}
 .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.head{margin-bottom:12px}.head h2{margin:0}.head button{font-size:15px}
 #save{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #msg{font-size:15px}#msg.err{color:var(--red);font-weight:700}
 [hidden]{display:none!important}
@@ -91,7 +92,7 @@ progress{width:100%;height:14px;accent-color:var(--red)}
     <p id="info">Cargando el ejemplo…</p>
   </header>
   <section>
-    <h2>Punto</h2>
+    <div class="row head"><h2>Punto</h2><button id="reset" disabled>Restablecer todo</button></div>
     <div class="f"><label for="stitch">Ancho del punto</label><output id="stitchO" for="stitch"></output><input id="stitch" type="range" min="1.2" max="10" step="0.1" value="2.4"></div>
     <div class="f"><label for="relief">Relieve</label><output id="reliefO" for="relief"></output><input id="relief" type="range" min="0.2" max="3" step="0.05" value="0.8"></div>
     <div class="f"><label for="angle">Dirección</label><select id="angle"><option value="0">Vertical</option><option value="45">Diagonal</option><option value="90">Horizontal</option></select></div>
@@ -701,12 +702,24 @@ function labels() {
 function stale() { if (result && !dirty) { dirty = true; $('knit').textContent = 'Volver a tejer'; say('Has cambiado los ajustes. La descarga sigue siendo la del último tejido.'); } }
 for (const id of ['stitch', 'relief', 'angle', 'seams', 'flat', 'wrap', 'wrapH', 'q9', 'q13', 'q17']) $(id).addEventListener('input', () => { if (id === 'relief') linked = false; if (id === 'stitch' && linked) $('relief').value = $('stitch').value * .34; if (id === 'wrapH' || id === 'wrap') show(shown); labels(); stale(); });
 
+// valores recomendados: el ancho del punto sale del tamaño y la superficie del modelo
+function defaults() {
+  const s = clamp(Math.max(model.size / 41, Math.sqrt(3.3 * model.area * 169 / 2.6e6), model.file ? 1.6 : 2.4), 1.2, 10); $('stitch').value = s; linked = true; $('relief').value = $('stitch').value * .34;
+  $('angle').value = '0'; $('q13').checked = $('seams').checked = $('flat').checked = true; $('wrap').checked = $('mirror').checked = false; $('wrapH').value = 58; $('size').value = 26; labels();
+}
+const samplePaint = () => { if (!model.file) for (const p of [[-5.4, -11.6, 42.5, 1.9], [5.4, -11.6, 42.5, 1.9], [0, -17.2, 38.2, 2.3]]) stamp(p.slice(0, 3), p[3]); };
+function reset() {
+  if (busy || !model) return; const before = JSON.stringify(params()), old = mask.data; defaults(); $('sw').children[0].click(); setTool(0);
+  mask.data = new Uint8Array(old.length); sendMask(true); samplePaint(); const painted = mask.data.some((v, i) => v !== old[i]); if (painted) { history.push(old); if (history.length > 12) history.shift(); $('undo').disabled = false; }
+  fit(); if (painted || before !== JSON.stringify(params())) stale(); say('Todo está como al abrir el modelo.' + (painted ? ' Si quieres recuperar las zonas pintadas, pulsa «Deshacer».' : '') + (dirty ? ' Pulsa «Volver a tejer» para aplicarlo.' : ''));
+}
+
 async function open(file) {
   if (busy) return; setBusy(true); $('step').textContent = 'Leyendo el modelo'; $('prog').removeAttribute('value'); say('');
   try {
     const buf = file && await file.arrayBuffer(), m = await call('load', { name: file ? file.name : 'osito', buf }); if (model) release(model.gpu); if (result) release(result.gpu); result = null; dirty = false; $('save').hidden = true; $('s1').disabled = true; $('knit').textContent = 'Tejer';
-    const e = m.hi.map((h, i) => h - m.lo[i]); model = { ...m, file, name: file ? file.name.replace(/\.(3mf|stl)$/i, '') : 'osito', size: Math.max(...e), gpu: upload(m.parts) }; model.parts = null; newMask(); if (!file) { for (const p of [[-5.4, -11.6, 42.5, 1.9], [5.4, -11.6, 42.5, 1.9], [0, -17.2, 38.2, 2.3]]) stamp(p.slice(0, 3), p[3]); }
-    const s = clamp(Math.max(Math.max(...e) / 41, Math.sqrt(3.3 * m.area * 169 / 2.6e6), file ? 1.6 : 2.4), 1.2, 10); $('stitch').value = s; linked = true; $('relief').value = $('stitch').value * .34; labels(); setTool(0); show(0); fit();
+    const e = m.hi.map((h, i) => h - m.lo[i]); model = { ...m, file, name: file ? file.name.replace(/\.(3mf|stl)$/i, '') : 'osito', size: Math.max(...e), gpu: upload(m.parts) }; model.parts = null; newMask(); samplePaint();
+    defaults(); setTool(0); show(0); fit(); $('reset').disabled = false;
     const inf = $('info'); inf.textContent = ''; const b = document.createElement('b'); b.textContent = file ? file.name : 'Osito de ejemplo'; inf.append(b, document.createElement('br'), `${e.map(x => num(x, 0)).join(' × ')} mm, ${num(m.tris)} triángulos`); say(m.warn.join(' ')); return true;
   } catch (err) { say(err.message, true); if (!model) $('info').textContent = 'Ningún modelo abierto.'; else if (file) model.again = true; } finally { setBusy(false); }
 }
@@ -735,7 +748,7 @@ async function save(kind) {
 $('sw').innerHTML = COLORS.map((c, i) => `<button aria-label="${c[0]}" title="${c[0]}" aria-pressed="${!i}" style="background:linear-gradient(135deg,${c[1]} 62%,${c[2]} 62%)"></button>`).join('');
 [...$('sw').children].forEach((b, i, l) => b.onclick = () => { color = i; l.forEach((x, k) => x.setAttribute('aria-pressed', k === i)); redraw(); });
 $('s0').onclick = () => show(0); $('s1').onclick = () => show(1); for (let k = 0; k < 3; k++) $('t' + k).onclick = () => setTool(k);
-$('undo').onclick = () => { if (!busy) undo(); }; $('fit').onclick = fit; $('knit').onclick = knit; $('stop').onclick = stop; $('d3').onclick = () => save('3mf'); $('ds').onclick = () => save('stl');
+$('reset').onclick = reset; $('undo').onclick = () => { if (!busy) undo(); }; $('fit').onclick = fit; $('knit').onclick = knit; $('stop').onclick = stop; $('d3').onclick = () => save('3mf'); $('ds').onclick = () => save('stl');
 $('file').onchange = e => { const f = e.target.files[0]; if (f) open(f); e.target.value = ''; };
 for (const t of ['dragover', 'dragleave', 'drop']) addEventListener(t, e => { e.preventDefault(); $('view').classList.toggle('drop', t === 'dragover'); if (t === 'drop' && e.dataTransfer.files[0]) open(e.dataTransfer.files[0]); });
 if (!gl) say('Tu navegador no tiene WebGL 2, así que no verás la vista previa. Puedes tejer y descargar igualmente.', true);
