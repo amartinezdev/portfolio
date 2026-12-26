@@ -242,7 +242,7 @@ code {
         PANEL
 ----------------------
 */
-// Caja sencilla para el formulario y las páginas legales
+// Caja sencilla para el formulario
 .panel {
   background: var(--bg-panel);
   border: 1px solid var(--border);
@@ -1541,8 +1541,8 @@ code {
         FORM
 ----------------------
 */
-// El formulario, en el centro de la página; el texto, en el hueco de su
-// izquierda y centrado en altura. Si no cabe, el texto va encima.
+// El formulario, en el centro de la página, con el texto y las tarjetas a
+// los lados, todo desde la misma altura. Si no caben, van encima y debajo.
 .contact-grid {
   display: grid;
   gap: 32px;
@@ -1552,22 +1552,19 @@ code {
   @media (min-width: 1200px) {
     gap: 40px;
     grid-template-columns: minmax(0, 1fr) minmax(0, 540px) minmax(0, 1fr);
-    align-items: center;
+    align-items: start;
   }
 }
 
-.contact-motivos {
+.contact-tarjetas {
   display: grid;
-  gap: 24px;
-  margin: 28px 0 0;
+  gap: 10px;
+  margin: 0;
   padding: 0;
   list-style: none;
 
-  li {
-    display: flex;
-    gap: 16px;
-    padding-top: 24px;
-    border-top: 1px solid var(--border);
+  .section-lede + & {
+    margin-top: 24px;
   }
 
   h3 {
@@ -1578,20 +1575,22 @@ code {
 
   p {
     margin: 0;
-    font-size: 0.9rem;
-    line-height: 1.6;
+    font-size: 0.88rem;
+    line-height: 1.55;
     color: var(--text-muted);
   }
 
   a {
     display: inline-block;
     margin-top: 8px;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
   }
 
-  // Encima del formulario hay ancho de sobra para ponerlos en paralelo
-  @media (min-width: 576px) and (max-width: 1199.98px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  // Encima y debajo del formulario hay ancho para el icono al lado
+  @media (max-width: 1199.98px) {
+    .tarjeta {
+      flex-direction: row;
+    }
   }
 }
 
@@ -1934,83 +1933,7 @@ html[data-bs-theme="light"] #cambiarTema {
   }
 }
 
-/*
-----------------------
-   PÁGINAS LEGALES
-----------------------
-*/
-// /privacidad y /terminos: el texto en una columna legible.
-.legal-page {
-  padding-top: 96px;
-  padding-bottom: 48px;
-}
-
-.legal-container {
-  max-width: 860px;
-}
-
-.legal-meta {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.8rem;
-  color: var(--text-faint);
-}
-
-.legal-body {
-  padding: 24px 20px;
-  line-height: 1.7;
-
-  h2 {
-    font-size: 1.05rem;
-    margin-top: 2rem;
-    margin-bottom: 0.75rem;
-    color: var(--accent);
-  }
-
-  h2:first-child {
-    margin-top: 0;
-  }
-
-  h3 {
-    font-size: 0.95rem;
-    margin-top: 1.25rem;
-  }
-
-  li {
-    margin-bottom: 0.35rem;
-  }
-
-  // En móvil la tabla se desplaza dentro de su sitio, no la página entera
-  table {
-    display: block;
-    overflow-x: auto;
-    width: 100%;
-    margin-bottom: 1rem;
-    font-size: 0.92rem;
-    border-collapse: collapse;
-  }
-
-  th,
-  td {
-    padding: 8px 10px;
-    border: 1px solid var(--border);
-    vertical-align: top;
-  }
-
-  th {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.8rem;
-    background: var(--bg);
-    color: var(--text-strong);
-  }
-}
-
-@media (min-width: 768px) {
-  .legal-body {
-    padding: 36px 40px;
-  }
-}
-
-.legal-links {
+.footer-links {
   font-family: "JetBrains Mono", monospace;
   font-size: 0.8rem;
 

@@ -267,8 +267,8 @@ require_once __DIR__ . '/includes/iconos.php';
   <link rel="icon" href="img/brand/am_bw.png" type="image/png" />
   <link rel="apple-touch-icon" href="img/brand/am_bw.png" />
   <!-- Poppins y JetBrains Mono se sirven en local (assets/fonts/, @font-face en styles.scss); ya no hace falta Google Fonts. -->
-  <link rel="stylesheet" href="assets/css/style.css?v=20261226z" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261226z" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20270101a" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20270101a" />
 
   <script type="application/ld+json">
   {
@@ -1010,15 +1010,15 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con Java
           <h2 class="section-title mb-0">contacto/</h2>
         </div>
         <p class="section-lede reveal">Escríbeme y te respondo lo antes posible.</p>
-        <ul class="contact-motivos reveal">
-          <li>
+        <ul class="contact-tarjetas reveal">
+          <li class="tarjeta">
             <?= icono('equipo') ?>
             <div>
               <h3>Para tu equipo</h3>
               <p>¿Buscas desarrollador? Cuéntame cómo es el puesto.</p>
             </div>
           </li>
-          <li>
+          <li class="tarjeta">
             <?= icono('ventana') ?>
             <div>
               <h3>Para tu proyecto</h3>
@@ -1082,6 +1082,31 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con Java
           </form>
         <?php endif; ?>
       </div>
+
+      <ul class="contact-tarjetas reveal">
+        <li class="tarjeta">
+          <?= icono('lista') ?>
+          <div>
+            <h3>Qué contarme</h3>
+            <p>Qué necesitas, para cuándo y, si lo tienes, un ejemplo que te guste.</p>
+          </div>
+        </li>
+        <li class="tarjeta">
+          <?= icono('lugar') ?>
+          <div>
+            <h3>Dónde estoy</h3>
+            <p>En Murcia, disponible para proyectos en toda España.</p>
+          </div>
+        </li>
+        <li class="tarjeta">
+          <?= icono('mensaje') ?>
+          <div>
+            <h3>Si prefieres otra vía</h3>
+            <p>También me encuentras en LinkedIn.</p>
+            <a href="https://www.linkedin.com/in/alvaromartinezdev" target="_blank" rel="noopener noreferrer">ir a mi perfil</a>
+          </div>
+        </li>
+      </ul>
     </section>
   </div>
   </main>
@@ -1106,12 +1131,10 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con Java
             </svg>
           </a>
         </nav>
-        <nav class="legal-links d-flex gap-3 mb-2" aria-label="Legal">
+        <nav class="footer-links mb-2" aria-label="Más páginas">
           <a href="/servicios/">servicios</a>
-          <a href="/privacidad">privacy · privacidad</a>
-          <a href="/terminos">terms · términos</a>
         </nav>
-        <p class="mb-3 mono" style="font-size: 0.8rem; color: var(--text-faint);">&copy; 2025 Álvaro Martínez. Casi todos los derechos reservados.</p>
+        <p class="mb-3 mono" style="font-size: 0.8rem; color: var(--text-faint);">&copy; 2027 Álvaro Martínez. Casi todos los derechos reservados.</p>
       </div>
     </footer>
   </div>
@@ -1128,10 +1151,10 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con Java
   <script src="assets/js/scrollspy.js" defer></script>
   <script src="assets/js/scrollReveal.js" defer></script>
   <script src="assets/js/heroReveal.js" defer></script>
-  <script src="assets/js/heroMar.js?v=20261226z" defer></script>
+  <script src="assets/js/heroMar.js?v=20270101a" defer></script>
   <script src="assets/js/timelineProgress.js" defer></script>
-  <script src="assets/js/certModal.js?v=20261226z" defer></script>
-  <script src="assets/js/servicioAsunto.js?v=20261226z" defer></script>
+  <script src="assets/js/certModal.js?v=20270101a" defer></script>
+  <script src="assets/js/servicioAsunto.js?v=20270101a" defer></script>
   <?php if ($turnstileActivo && !$mensaje_enviado): ?>
     <script src="assets/js/turnstile.js" defer></script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=iniciarTurnstile" defer></script>

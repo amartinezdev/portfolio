@@ -18,12 +18,10 @@
             </svg>
           </a>
         </nav>
-        <nav class="legal-links d-flex gap-3 mb-2" aria-label="Legal">
+        <nav class="footer-links mb-2" aria-label="Más páginas">
           <a href="/servicios/">servicios</a>
-          <a href="/privacidad">privacy · privacidad</a>
-          <a href="/terminos">terms · términos</a>
         </nav>
-        <p class="mb-3 mono" style="font-size: 0.8rem; color: var(--text-faint);">&copy; 2025 Álvaro Martínez. Casi todos los derechos reservados.</p>
+        <p class="mb-3 mono" style="font-size: 0.8rem; color: var(--text-faint);">&copy; 2027 Álvaro Martínez. Casi todos los derechos reservados.</p>
       </div>
     </footer>
   </div>

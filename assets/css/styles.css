@@ -1270,42 +1270,39 @@ code {
   .contact-grid {
     gap: 40px;
     grid-template-columns: minmax(0, 1fr) minmax(0, 540px) minmax(0, 1fr);
-    align-items: center;
+    align-items: start;
   }
 }
 
-.contact-motivos {
+.contact-tarjetas {
   display: grid;
-  gap: 24px;
-  margin: 28px 0 0;
+  gap: 10px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-.contact-motivos li {
-  display: flex;
-  gap: 16px;
-  padding-top: 24px;
-  border-top: 1px solid var(--border);
+.section-lede + .contact-tarjetas {
+  margin-top: 24px;
 }
-.contact-motivos h3 {
+.contact-tarjetas h3 {
   margin: 0 0 6px;
   font-size: 0.95rem;
   font-weight: 600;
 }
-.contact-motivos p {
+.contact-tarjetas p {
   margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.6;
+  font-size: 0.88rem;
+  line-height: 1.55;
   color: var(--text-muted);
 }
-.contact-motivos a {
+.contact-tarjetas a {
   display: inline-block;
   margin-top: 8px;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
-@media (min-width: 576px) and (max-width: 1199.98px) {
-  .contact-motivos {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (max-width: 1199.98px) {
+  .contact-tarjetas .tarjeta {
+    flex-direction: row;
   }
 }
 
@@ -1610,79 +1607,13 @@ html[data-bs-theme=light] #cambiarTema .sun {
   color: var(--text-dim);
 }
 
-/*
-----------------------
-   PÁGINAS LEGALES
-----------------------
-*/
-.legal-page {
-  padding-top: 96px;
-  padding-bottom: 48px;
-}
-
-.legal-container {
-  max-width: 860px;
-}
-
-.legal-meta {
+.footer-links {
   font-family: "JetBrains Mono", monospace;
   font-size: 0.8rem;
+}
+.footer-links a {
   color: var(--text-faint);
 }
-
-.legal-body {
-  padding: 24px 20px;
-  line-height: 1.7;
-}
-.legal-body h2 {
-  font-size: 1.05rem;
-  margin-top: 2rem;
-  margin-bottom: 0.75rem;
-  color: var(--accent);
-}
-.legal-body h2:first-child {
-  margin-top: 0;
-}
-.legal-body h3 {
-  font-size: 0.95rem;
-  margin-top: 1.25rem;
-}
-.legal-body li {
-  margin-bottom: 0.35rem;
-}
-.legal-body table {
-  display: block;
-  overflow-x: auto;
-  width: 100%;
-  margin-bottom: 1rem;
-  font-size: 0.92rem;
-  border-collapse: collapse;
-}
-.legal-body th,
-.legal-body td {
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  vertical-align: top;
-}
-.legal-body th {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.8rem;
-  background: var(--bg);
-  color: var(--text-strong);
-}
-
-@media (min-width: 768px) {
-  .legal-body {
-    padding: 36px 40px;
-  }
-}
-.legal-links {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.8rem;
-}
-.legal-links a {
-  color: var(--text-faint);
-}
-.legal-links a:hover {
+.footer-links a:hover {
   color: var(--accent);
 }

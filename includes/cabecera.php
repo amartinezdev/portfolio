@@ -49,8 +49,8 @@ require_once __DIR__ . '/iconos.php';
   <link rel="icon" href="/img/brand/am_bw.png" type="image/png" />
   <link rel="apple-touch-icon" href="/img/brand/am_bw.png" />
   <!-- Poppins y JetBrains Mono se sirven en local (assets/fonts/, @font-face en styles.scss); ya no hace falta Google Fonts. -->
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261226z" />
-  <link rel="stylesheet" href="/assets/css/styles.css?v=20261226z" />
+  <link rel="stylesheet" href="/assets/css/style.css?v=20270101a" />
+  <link rel="stylesheet" href="/assets/css/styles.css?v=20270101a" />
 
   <?php if (!empty($datos)): ?>
     <script type="application/ld+json"><?= json_encode($datos, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
