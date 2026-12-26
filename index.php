@@ -267,8 +267,8 @@ require_once __DIR__ . '/includes/iconos.php';
   <link rel="icon" href="img/brand/am_bw.png" type="image/png" />
   <link rel="apple-touch-icon" href="img/brand/am_bw.png" />
   <!-- Poppins y JetBrains Mono se sirven en local (assets/fonts/, @font-face en styles.scss); ya no hace falta Google Fonts. -->
-  <link rel="stylesheet" href="assets/css/style.css?v=20270101a" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20270101a" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20270101b" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20270101b" />
 
   <script type="application/ld+json">
   {
@@ -1078,6 +1078,7 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con Java
                 </noscript>
               <?php endif; ?>
               <button type="submit" class="btn boton w-100">enviar</button>
+              <p class="form-nota">Usaré tus datos solo para responderte. <a href="/privacidad/">Más información</a></p>
             </div>
           </form>
         <?php endif; ?>
@@ -1133,6 +1134,7 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con Java
         </nav>
         <nav class="footer-links mb-2" aria-label="Más páginas">
           <a href="/servicios/">servicios</a>
+          <a href="/privacidad/">privacidad</a>
         </nav>
         <p class="mb-3 mono" style="font-size: 0.8rem; color: var(--text-faint);">&copy; 2027 Álvaro Martínez. Casi todos los derechos reservados.</p>
       </div>
@@ -1151,10 +1153,10 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con Java
   <script src="assets/js/scrollspy.js" defer></script>
   <script src="assets/js/scrollReveal.js" defer></script>
   <script src="assets/js/heroReveal.js" defer></script>
-  <script src="assets/js/heroMar.js?v=20270101a" defer></script>
+  <script src="assets/js/heroMar.js?v=20270101b" defer></script>
   <script src="assets/js/timelineProgress.js" defer></script>
-  <script src="assets/js/certModal.js?v=20270101a" defer></script>
-  <script src="assets/js/servicioAsunto.js?v=20270101a" defer></script>
+  <script src="assets/js/certModal.js?v=20270101b" defer></script>
+  <script src="assets/js/servicioAsunto.js?v=20270101b" defer></script>
   <?php if ($turnstileActivo && !$mensaje_enviado): ?>
     <script src="assets/js/turnstile.js" defer></script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=iniciarTurnstile" defer></script>
