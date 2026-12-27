@@ -21,59 +21,56 @@ require __DIR__ . '/../../includes/cabecera.php';
         <a class="btn boton" href="https://github.com/amartinezdev/restaurante" target="_blank" rel="noopener noreferrer">ver código</a>
       </div>
 
-      <img class="page-image" src="/img/projects/restaurante-acceso.webp" srcset="/img/projects/restaurante-acceso-600.webp 600w, /img/projects/restaurante-acceso.webp 1200w" sizes="(min-width: 1140px) 1100px, 94vw" alt="Pantalla de acceso de la aplicación Restaurante, con los usuarios de prueba de la demo" width="1200" height="725" fetchpriority="high" />
-
       <h2 class="page-subtitle">qué hace</h2>
-      <ul class="tarjetas tarjetas-3">
-        <li class="tarjeta">
-          <?= icono('cubiertos') ?>
-          <div>
-            <h3>Pide desde la mesa</h3>
-            <p>El cliente elige mesa y comensales, ve solo los platos con stock y añade notas a cada uno.</p>
-          </div>
-        </li>
-        <li class="tarjeta">
-          <?= icono('mas') ?>
-          <div>
-            <h3>Suma rondas</h3>
-            <p>Se pueden añadir productos a un pedido ya empezado y quitar los que aún no han ido a cocina.</p>
-          </div>
-        </li>
-        <li class="tarjeta">
-          <?= icono('lista') ?>
-          <div>
-            <h3>Organiza la sala</h3>
-            <p>El camarero ve las mesas activas, marca lo que ha servido y cobra.</p>
-          </div>
-        </li>
-        <li class="tarjeta">
-          <?= icono('impresora') ?>
-          <div>
-            <h3>Imprime y factura</h3>
-            <p>Saca la comanda de cocina y la cuenta en una impresora de tickets, y la factura en PDF.</p>
-          </div>
-        </li>
-        <li class="tarjeta">
-          <?= icono('caja') ?>
-          <div>
-            <h3>Controla el stock</h3>
-            <p>Lo descuenta al confirmar cada pedido y comprueba que haya suficiente.</p>
-          </div>
-        </li>
-        <li class="tarjeta">
-          <?= icono('grafica') ?>
-          <div>
-            <h3>Informa al encargado</h3>
-            <p>Gestiona carta y personal, y consulta ingresos, comensales y mesas atendidas por periodo.</p>
-          </div>
-        </li>
-      </ul>
-
-      <div class="shots">
-        <figure>
-          <img src="/img/projects/restaurante-productos.webp" srcset="/img/projects/restaurante-productos-600.webp 600w, /img/projects/restaurante-productos.webp 1200w" sizes="(min-width: 1140px) 1100px, 94vw" alt="Gestión de productos desde el acceso del encargado" width="1200" height="725" loading="lazy" />
-          <figcaption>Gestión de productos desde el acceso del encargado</figcaption>
-        </figure>
+      <div class="ficha">
+        <div class="shots">
+          <img src="/img/projects/restaurante-acceso.webp" srcset="/img/projects/restaurante-acceso-600.webp 600w, /img/projects/restaurante-acceso.webp 1200w" sizes="(min-width: 992px) 520px, 94vw" alt="Pantalla de acceso de la aplicación Restaurante, con los usuarios de prueba de la demo" width="1200" height="725" fetchpriority="high" />
+          <img src="/img/projects/restaurante-productos.webp" srcset="/img/projects/restaurante-productos-600.webp 600w, /img/projects/restaurante-productos.webp 1200w" sizes="(min-width: 992px) 520px, 94vw" alt="Gestión de productos desde el acceso del encargado" width="1200" height="725" loading="lazy" />
+        </div>
+        <ul class="tarjetas">
+          <li class="tarjeta">
+            <?= icono('cubiertos') ?>
+            <div>
+              <h3>Pide desde la mesa</h3>
+              <p>El cliente elige mesa y comensales, ve solo los platos con stock y añade notas a cada uno.</p>
+            </div>
+          </li>
+          <li class="tarjeta">
+            <?= icono('mas') ?>
+            <div>
+              <h3>Suma rondas</h3>
+              <p>Se pueden añadir productos a un pedido ya empezado y quitar los que aún no han ido a cocina.</p>
+            </div>
+          </li>
+          <li class="tarjeta">
+            <?= icono('lista') ?>
+            <div>
+              <h3>Organiza la sala</h3>
+              <p>El camarero ve las mesas activas, marca lo que ha servido y cobra.</p>
+            </div>
+          </li>
+          <li class="tarjeta">
+            <?= icono('impresora') ?>
+            <div>
+              <h3>Imprime y factura</h3>
+              <p>Saca la comanda de cocina y la cuenta en una impresora de tickets, y la factura en PDF.</p>
+            </div>
+          </li>
+          <li class="tarjeta">
+            <?= icono('caja') ?>
+            <div>
+              <h3>Controla el stock</h3>
+              <p>Lo descuenta al confirmar cada pedido y comprueba que haya suficiente.</p>
+            </div>
+          </li>
+          <li class="tarjeta">
+            <?= icono('grafica') ?>
+            <div>
+              <h3>Informa al encargado</h3>
+              <p>Gestiona carta y personal, y consulta ingresos, comensales y mesas atendidas por periodo.</p>
+            </div>
+          </li>
+        </ul>
       </div>
     </div>
   </main>

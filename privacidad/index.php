@@ -48,5 +48,5 @@ require __DIR__ . '/../includes/cabecera.php';
       <p class="page-note">Última actualización: 26 de diciembre de 2026.</p>
     </div>
   </main>
-  <script src="/assets/js/cookies.js?v=20270101c" defer></script>
+  <script src="/assets/js/cookies.js?v=20270101d" defer></script>
 <?php require __DIR__ . '/../includes/pie.php'; ?>

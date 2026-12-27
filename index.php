@@ -251,8 +251,8 @@ require_once __DIR__ . '/includes/iconos.php';
   <link rel="icon" href="img/brand/am_bw.png" type="image/png" />
   <link rel="apple-touch-icon" href="img/brand/am_bw.png" />
   <!-- Poppins y JetBrains Mono se sirven en local (assets/fonts/, @font-face en styles.scss); ya no hace falta Google Fonts. -->
-  <link rel="stylesheet" href="assets/css/style.css?v=20270101c" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20270101c" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20270101d" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20270101d" />
 
   <script type="application/ld+json">
   {
@@ -1133,11 +1133,11 @@ Desarrollador web Full Stack Junior de Murcia, graduado en DAW. Trabajo con Java
   <script src="assets/js/scrollspy.js" defer></script>
   <script src="assets/js/scrollReveal.js" defer></script>
   <script src="assets/js/heroReveal.js" defer></script>
-  <script src="assets/js/heroMar.js?v=20270101c" defer></script>
+  <script src="assets/js/heroMar.js?v=20270101d" defer></script>
   <script src="assets/js/timelineProgress.js" defer></script>
-  <script src="assets/js/certModal.js?v=20270101c" defer></script>
-  <script src="assets/js/servicioAsunto.js?v=20270101c" defer></script>
-  <script src="assets/js/cookies.js?v=20270101c" data-analitica defer></script>
+  <script src="assets/js/certModal.js?v=20270101d" defer></script>
+  <script src="assets/js/servicioAsunto.js?v=20270101d" defer></script>
+  <script src="assets/js/cookies.js?v=20270101d" data-analitica defer></script>
   <?php if ($turnstileActivo && !$mensaje_enviado): ?>
     <script src="assets/js/turnstile.js" defer></script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=iniciarTurnstile" defer></script>
