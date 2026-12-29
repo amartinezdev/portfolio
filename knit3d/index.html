@@ -246,7 +246,7 @@ function engine() {
     if (bi > 0) for (const m of rt0.slice(bi).matchAll(/<item\b([^>]*)>/g)) walk((attr(m[1], '[\\w]+:path') || root).replace(/^\//, ''), attr(m[1], 'objectid'), mul(mat(attr(m[1], 'transform')), U), 0, true);
     if (!meshes.length) for (const id in files[root].objects) walk(root, id, U, 0, true);
     if (!meshes.length) fail('El 3MF no contiene ninguna malla imprimible.');
-    return { kind: '3mf', zip, files, meshes, warn: [...warn] };
+    return { kind: '3mf', zip, files, root, unit: u, meshes, warn: [...warn] };
   }
 
   function readStl(buf) {
@@ -273,6 +273,20 @@ function engine() {
     const G = []; for (let i = 0; i < F.length; i += 3) { const a = map[F[i]], b = map[F[i + 1]], e = map[F[i + 2]]; if (a !== b && b !== e && a !== e) G.push(a, b, e); }
     return { V: out.slice(0, c * 3), F: Int32Array.from(G) };
   }
+  // Muchos STL salen sin unidades (miden 1 o 2) y un punto taparía el modelo entero:
+  // los que no llegan a TINY mm se amplían a READY mm, apoyados en el mismo sitio.
+  const TINY = 10, READY = 100;
+  function enlarge(s, lo, hi) {
+    const size = max(...hi.map((v, k) => v - lo[k])); if (!(size > 0 && size < TINY)) return 1;
+    const f = READY / size, at = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]].map(v => v * (1 - f)), K = [f, 0, 0, 0, f, 0, 0, 0, f, ...at];
+    for (const m of s.meshes) { m.V = apply(K, m.V); m.m = mul(m.m, K); }
+    s.grow = [...K.slice(0, 9), ...at.map(v => v / (s.unit || 1))]; // lo mismo, en las unidades del 3MF
+    s.warn.unshift('El archivo mide solo ' + size.toLocaleString('es-ES', { maximumFractionDigits: 2 }) + ' mm, seguramente porque se exportó sin escala. Lo he ampliado a ' + READY + ' mm para poder tejerlo; ajusta el tamaño final en el laminador.');
+    return f;
+  }
+  const growItems = (t, K) => { const i = t.indexOf('<build'); return i < 0 ? t : t.slice(0, i) + t.slice(i).replace(/<item\b[^>]*>/g, s => {
+    const old = attr(s, 'transform'), T = 'transform="' + mul(mat(old), K).map(v => +v.toFixed(6)).join(' ') + '"';
+    return old === undefined ? s.replace(/\s*(\/?>)$/, (_, e) => ' ' + T + e) : s.replace(/transform\s*=\s*"[^"]*"/, () => T); }); };
   function measure(V, F) {
     const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; let area = 0, vol = 0;
     for (let i = 0; i < V.length; i++) { const k = i % 3; if (V[i] < lo[k]) lo[k] = V[i]; if (V[i] > hi[k]) hi[k] = V[i]; }
@@ -534,8 +548,9 @@ function engine() {
     const plates = [...src.zip.keys()].filter(k => /^Metadata\/plate_\d+\.png$/.test(k));
     for (const [name, f] of src.zip) {
       const mine = src.meshes.map((m, i) => [m, out[i]]).filter(([m]) => m.file === name).sort((a, b) => a[0].a - b[0].a);
+      if (!mine.length && src.grow && name === src.root) { files.set(name, await deflate([enc.encode(growItems(src.files[name].text, src.grow))])); continue; }
       if (!mine.length) { files.set(name, thumb && plates.length === 1 && name === plates[0] ? { method: 0, crc: (crc(-1, thumb) ^ -1) >>> 0, size: thumb.length, csize: thumb.length, raw: thumb } : f); continue; }
-      const t = src.files[name].text, parts = []; let p = 0;
+      const t = src.grow && name === src.root ? growItems(src.files[name].text, src.grow) : src.files[name].text, parts = []; let p = 0;
       for (const [m, o] of mine) { const { m: iv, det } = invert(m.m); let F = o.F; if (det < 0) { F = Int32Array.from(F); for (let i = 0; i < F.length; i += 3) { const q = F[i]; F[i] = F[i + 1]; F[i + 1] = q; } } parts.push(enc.encode(t.slice(p, m.a)), ...xmlMesh(apply(iv, o.V), F, clamp(4 + ceil(Math.log10(Math.cbrt(abs(det)) || 1)), 3, 8))); p = m.b; }
       parts.push(enc.encode(t.slice(p))); files.set(name, await deflate(parts));
     }
@@ -563,6 +578,7 @@ function engine() {
       out = null; src = null; const s = !buf ? bear() : new Uint8Array(buf, 0, 2)[0] === 80 && new Uint8Array(buf, 0, 2)[1] === 75 ? await read3mf(buf) : /\.stl$/i.test(name) ? readStl(buf) : fail('Solo se admiten archivos 3MF y STL.');
       let area = 0, open = 0, tris = 0; const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
       for (const m of s.meshes) { Object.assign(m, weld(m.V, m.F)); const q = measure(m.V, m.F); area += q.area; tris += m.F.length / 3; open += openEdges(m.F, m.V.length / 3); for (let k = 0; k < 3; k++) { lo[k] = min(lo[k], q.lo[k]); hi[k] = max(hi[k], q.hi[k]); } }
+      const f = enlarge(s, lo, hi); if (f !== 1) { area *= f * f; for (let k = 0; k < 3; k++) { lo[k] = 1e9; hi[k] = -1e9; } for (const m of s.meshes) { const q = measure(m.V, m.F); for (let k = 0; k < 3; k++) { lo[k] = min(lo[k], q.lo[k]); hi[k] = max(hi[k], q.hi[k]); } } }
       if (open) s.warn.push('La malla tiene ' + open + ' aristas abiertas. Se cerrará al tejer, pero revisa el resultado.');
       src = s; return { lo, hi, area, tris, warn: s.warn, parts: s.meshes.map(m => ({ V: m.V, F: m.F })) };
     },
